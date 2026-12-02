@@ -84,13 +84,21 @@ def normalize_plan_key(raw_plan):
     if val in ('monthly', 'month', '1m', 'starter'):
         return 'monthly'
     return None
+DRIVE_BONUS_LINKS = {
+    'monthly': 'https://drive.google.com/drive/folders/1CPoeTouLZ23a36DZfrhhexnjxCbnQ5uz?usp=drive_link',
+    'six_month': 'https://drive.google.com/drive/folders/13dVUpiNGf60A9ipYUCZ1Bi4TMQPGxeVO?usp=drive_link',
+    'yearly': 'https://drive.google.com/drive/folders/1OIAoHjbuzOpQnMErdVkezn4XHSIBkQGK?usp=drive_link',
+}
 
 
 def build_bonus_payload(plan_info):
+    plan_key = plan_info.get('plan_key') or plan_info.get('id') or 'monthly'
+    drive_link = DRIVE_BONUS_LINKS.get(plan_key, DRIVE_BONUS_LINKS['monthly'])
     return {
         'bonus_title': 'GOAT Creator Bonus Vault',
         'plan_name': plan_info['name'],
         'max_minutes_allowed': plan_info['max_minutes'],
+        'drive_link': drive_link,
         'bonus_items': [
             '30+ Viral Short-Form Video Hooks Pack',
             '20+ Emotional Shayari & Retro Reels Scripts',
@@ -113,6 +121,8 @@ def dispatch_bonus_email(recipient_email, recipient_name, plan_info):
         "",
         f"Aapka {plan_info['name']} (Rs.{plan_info['price_inr']}) activate ho gaya hai.",
         f"Video Duration Limit: Less than {plan_info['max_minutes']} minutes per video.",
+        "",
+        f"Google Drive Bonus Folder Link: {bonus['drive_link']}",
         "",
         "Aapka Bonus Pack:",
     ] + [f"- {item}" for item in bonus['bonus_items']] + [
@@ -616,7 +626,10 @@ def success():
         current_plan = session.get('active_plan_key', 'monthly')
         activate_plan_and_bonus(current_plan, buyer_email=buyer_email, buyer_name=buyer_name or None)
 
-    html = load_html_file('success.html')
+    resolved_plan = normalized_plan or session.get('active_plan_key', 'monthly')
+    resolved_drive_link = DRIVE_BONUS_LINKS.get(resolved_plan, DRIVE_BONUS_LINKS['monthly'])
+
+    html = load_html_file('success.html', plan=resolved_plan, bonus_link=resolved_drive_link)
     if html:
         return html
     return redirect(url_for('dashboard'))
