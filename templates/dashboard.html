@@ -10,6 +10,7 @@
         @keyframes pulse-glow {
             0%, 100% { box-shadow: 0 0 25px rgba(245, 158, 11, 0.4); }
             50% { box-shadow: 0 0 50px rgba(239, 68, 68, 0.7); }
+        }
         .goat-glow { animation: pulse-glow 3s infinite; }
     </style>
 </head>
@@ -163,6 +164,45 @@
                 </button>
             </div>
         </div>
+
+        <!-- VidIQ Title Score & Instant Thumbnail Generator -->
+        <section id="vidiqRankingThumbSuite" class="lg:col-span-12 bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl">
+            <h2 class="text-xl font-bold mb-4 flex items-center gap-3 text-white">
+                <span class="p-2 bg-sky-500/20 text-sky-400 rounded-xl"><i class="fa-solid fa-wand-sparkles"></i></span>
+                VidIQ Title Score, Thumbnail Generator &amp; PNG Download
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-slate-950 border border-sky-500/40 rounded-2xl p-4">
+                        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Title &amp; Hook Score</div>
+                        <div class="text-3xl font-black text-sky-400 mt-1">
+                            <span id="vidiqScoreNum">0</span> / 100
+                            <span id="vidiqRankBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 ml-2 align-middle">Needs Work</span>
+                        </div>
+                        <div id="vidiqScoreAdvice" class="text-xs text-slate-300 mt-1.5 leading-relaxed">Headline likhein ya video chunein — score aur thumbnail turant banega.</div>
+                    </div>
+
+                    <div>
+                        <label for="vidiqHeadlineInput" class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Thumbnail Headline Text</label>
+                        <input type="text" id="vidiqHeadlineInput" placeholder="Example: 5 Secret Tips for Viral Reels 2026" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-sky-400">
+                    </div>
+
+                    <div class="flex flex-wrap gap-3">
+                        <button type="button" onclick="updateVidiqAndThumbnail()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition cursor-pointer">
+                            Generate Score &amp; Thumbnail
+                        </button>
+                        <button type="button" onclick="downloadVidiqThumbnailPng()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition cursor-pointer">
+                            Download Thumbnail (PNG)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7">
+                    <div class="text-xs font-semibold text-slate-400 mb-2">Thumbnail Preview (1280x720)</div>
+                    <canvas id="vidiqThumbCanvas" width="1280" height="720" class="w-full h-auto bg-slate-950 border border-slate-700 rounded-2xl block"></canvas>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- Super Grand JavaScript Interactivity -->
@@ -176,6 +216,12 @@
                 document.getElementById('fileNameDisplay').innerText = "Selected Master File: " + file.name;
                 const fileURL = URL.createObjectURL(file);
                 rawInputVideo.src = fileURL;
+                const baseName = file.name.replace(/\.[^/.]+$/, "").replace(/[_\-]+/g, " ").trim();
+                const thumbInput = document.getElementById("vidiqHeadlineInput");
+                if (thumbInput && !thumbInput.value.trim()) {
+                    thumbInput.value = baseName;
+                }
+                setTimeout(updateVidiqAndThumbnail, 400);
             }
         });
 
@@ -203,6 +249,7 @@
                     videoPlayer.classList.remove('hidden');
                     placeholder.classList.add('hidden');
                     videoPlayer.play();
+                    updateVidiqAndThumbnail();
                 } else {
                     statusDiv.innerText = "Error: " + data.message;
                 }
@@ -234,6 +281,170 @@
                 alert("Referral link copied successfully!");
             }
         }
+
+        function getVidiqRanking(titleText, hasVideo) {
+            const txt = (titleText || "").trim();
+            let score = hasVideo ? 35 : 15;
+            const tips = [];
+
+            if (txt.length >= 25 && txt.length <= 75) {
+                score += 25;
+            } else if (txt.length > 0) {
+                score += 12;
+                tips.push("Title 25-75 characters ka rakhein");
+            } else {
+                tips.push("Title ya headline likhein");
+            }
+
+            const words = txt ? txt.split(/\s+/).filter(Boolean).length : 0;
+            if (words >= 4) {
+                score += 15;
+            } else {
+                tips.push("Kam se kam 4 shabd likhein");
+            }
+
+            if (/[0-9]/.test(txt) || /(top|best|secret|viral|proof|mistake|trick|guide|2026|tips)/i.test(txt)) {
+                score += 15;
+            } else {
+                tips.push("Number ya hook word jodein");
+            }
+
+            if (hasVideo) {
+                score += 10;
+            }
+
+            if (score > 100) score = 100;
+
+            let rankLabel = "Needs Work";
+            if (score >= 85) rankLabel = "Viral Rank A+";
+            else if (score >= 65) rankLabel = "Strong Rank";
+            else if (score >= 40) rankLabel = "Average Rank";
+
+            return {
+                score: score,
+                rankLabel: rankLabel,
+                advice: tips.length ? "Sujhaav: " + tips.join(" | ") + "." : "High ranking title aur thumbnail ready hai!"
+            };
+        }
+
+        function renderVidiqThumbnailCanvas(headlineText, scoreVal) {
+            const canvas = document.getElementById("vidiqThumbCanvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            const w = canvas.width;
+            const h = canvas.height;
+            const vidEl = document.getElementById("rawInputVideo");
+
+            ctx.clearRect(0, 0, w, h);
+
+            let drewVideo = false;
+            if (vidEl && vidEl.readyState >= 2 && vidEl.videoWidth > 0 && vidEl.videoHeight > 0) {
+                try {
+                    ctx.drawImage(vidEl, 0, 0, w, h);
+                    drewVideo = true;
+                } catch (err) {
+                    drewVideo = false;
+                }
+            }
+
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            if (drewVideo) {
+                grad.addColorStop(0, "rgba(6, 11, 25, 0.72)");
+                grad.addColorStop(1, "rgba(6, 11, 25, 0.35)");
+            } else {
+                grad.addColorStop(0, "#0f172a");
+                grad.addColorStop(1, "#1e3a8a");
+            }
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.fillStyle = "#f59e0b";
+            ctx.fillRect(56, 56, 280, 46);
+            ctx.fillStyle = "#111827";
+            ctx.font = "bold 22px Arial, sans-serif";
+            ctx.fillText("GOAT CREATOR CUT", 74, 87);
+
+            const rawHeadline = (headlineText || "VIRAL MASTER VIDEO").toUpperCase();
+            const parts = rawHeadline.split(/\s+/).filter(Boolean);
+            const lines = [];
+            let line = "";
+            for (let i = 0; i < parts.length; i++) {
+                const candidate = line ? line + " " + parts[i] : parts[i];
+                if (candidate.length <= 22) {
+                    line = candidate;
+                } else {
+                    if (line) lines.push(line);
+                    line = parts[i];
+                }
+            }
+            if (line) lines.push(line);
+            const finalLines = lines.slice(0, 3);
+
+            ctx.font = "bold 64px Arial, sans-serif";
+            ctx.textAlign = "left";
+            for (let j = 0; j < finalLines.length; j++) {
+                const yPos = 230 + (j * 82);
+                ctx.lineWidth = 10;
+                ctx.strokeStyle = "#020617";
+                ctx.strokeText(finalLines[j], 64, yPos);
+                ctx.fillStyle = j === 0 ? "#ffffff" : "#38bdf8";
+                ctx.fillText(finalLines[j], 64, yPos);
+            }
+
+            const badgeVal = typeof scoreVal !== "undefined" ? scoreVal : (document.getElementById("vidiqScoreNum")?.textContent || "0");
+            ctx.fillStyle = "#10b981";
+            ctx.fillRect(w - 300, h - 110, 244, 54);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 24px Arial, sans-serif";
+            ctx.fillText("SCORE: " + badgeVal + "/100", w - 275, h - 74);
+        }
+
+        function updateVidiqAndThumbnail() {
+            const fInp = document.getElementById("videoFile");
+            const seoInp = document.getElementById("seoTitle");
+            const hInp = document.getElementById("vidiqHeadlineInput");
+            const scoreSpan = document.getElementById("vidiqScoreNum");
+            const badgeSpan = document.getElementById("vidiqRankBadge");
+            const adviceDiv = document.getElementById("vidiqScoreAdvice");
+
+            let activeHeadline = "";
+            if (hInp && hInp.value.trim()) {
+                activeHeadline = hInp.value.trim();
+            } else if (seoInp && seoInp.value.trim()) {
+                activeHeadline = seoInp.value.trim();
+            }
+
+            const hasVid = !!(fInp && fInp.files && fInp.files.length > 0);
+            const res = getVidiqRanking(activeHeadline, hasVid);
+
+            if (scoreSpan) scoreSpan.textContent = String(res.score);
+            if (badgeSpan) badgeSpan.textContent = res.rankLabel;
+            if (adviceDiv) adviceDiv.textContent = res.advice;
+            renderVidiqThumbnailCanvas(activeHeadline, res.score);
+        }
+
+        function downloadVidiqThumbnailPng() {
+            updateVidiqAndThumbnail();
+            const canvas = document.getElementById("vidiqThumbCanvas");
+            if (!canvas) return;
+            const link = document.createElement("a");
+            link.download = "GOAT_Video_Thumbnail.png";
+            link.href = canvas.toDataURL("image/png");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        if (rawInputVideo) {
+            rawInputVideo.addEventListener("loadeddata", updateVidiqAndThumbnail);
+        }
+
+        const _vidiqHeadInp = document.getElementById("vidiqHeadlineInput");
+        if (_vidiqHeadInp) {
+            _vidiqHeadInp.addEventListener("input", updateVidiqAndThumbnail);
+        }
+
+        updateVidiqAndThumbnail();
     </script>
 </body>
 </html>
