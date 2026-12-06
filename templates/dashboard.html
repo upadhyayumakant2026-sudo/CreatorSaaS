@@ -299,35 +299,45 @@
                     method: 'POST',
                     body: formData
                 });
-                const data = await response.json();
+                const rawText = await response.text();
+                let data = {};
+                try {
+                    data = rawText ? JSON.parse(rawText) : {};
+                } catch (parseErr) {
+                    statusDiv.innerText = "Server response error (HTTP " + response.status + "): " + (rawText || "Empty response").slice(0, 180);
+                    return;
+                }
+
                 if (data.status === 'payment_required' || response.status === 402) {
                     setUsedVideoCount(FREE_VIDEO_QUOTA);
                     window.location.href = data.razorpay_url || RAZORPAY_REDIRECT_URL;
                     return;
                 }
-                if(data.status === 'success') {
+                if (response.ok && data.status === 'success') {
                     if (!IS_PRO_SUBSCRIBED) {
                         const nextCount = typeof data.edited_videos_count === 'number'
                             ? data.edited_videos_count
                             : (getUsedVideoCount() + 1);
                         setUsedVideoCount(nextCount);
                     }
-                    statusDiv.innerHTML = "✅ " + data.message;
-                    document.getElementById('seoTitle').value = data.seo_title;
-                    document.getElementById('seoDesc').value = data.seo_description;
+                    statusDiv.innerHTML = "✅ " + (data.message || "Processed successfully!");
+                    if (data.seo_title) document.getElementById('seoTitle').value = data.seo_title;
+                    if (data.seo_description) document.getElementById('seoDesc').value = data.seo_description;
                     
                     const videoPlayer = document.getElementById('outputVideo');
                     const placeholder = document.getElementById('outputPlaceholder');
-                    videoPlayer.src = data.video_url;
-                    videoPlayer.classList.remove('hidden');
-                    placeholder.classList.add('hidden');
-                    videoPlayer.play();
+                    if (data.video_url) {
+                        videoPlayer.src = data.video_url;
+                        videoPlayer.classList.remove('hidden');
+                        placeholder.classList.add('hidden');
+                        videoPlayer.play().catch(() => {});
+                    }
                     updateVidiqAndThumbnail();
                 } else {
-                    statusDiv.innerText = "Error: " + data.message;
+                    statusDiv.innerText = "Error (HTTP " + response.status + "): " + (data.message || "Processing did not succeed.");
                 }
             } catch (err) {
-                statusDiv.innerText = "Critical Error during autonomous execution.";
+                statusDiv.innerText = "Network/Execution Error: " + (err && err.message ? err.message : "Request failed");
             }
         });
 
