@@ -53,7 +53,7 @@
                 </h2>
                 
                 <form id="uploadForm" class="space-y-4">
-                    <div class="border-2 border-dashed border-slate-700/80 rounded-2xl p-8 text-center hover:border-amber-500 transition-all cursor-pointer bg-slate-950/60 group hover:bg-slate-900/50" onclick="document.getElementById('videoFile').click()">
+                    <div id="chooseVideoDropZone" class="border-2 border-dashed border-slate-700/80 rounded-2xl p-8 text-center hover:border-amber-500 transition-all cursor-pointer bg-slate-950/60 group hover:bg-slate-900/50" onclick="handleChooseVideoClick(event)">
                         <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-amber-500/20 to-red-500/20 flex items-center justify-center group-hover:scale-110 transition duration-300">
                             <i class="fa-solid fa-cloud-arrow-up text-3xl text-amber-400"></i>
                         </div>
@@ -207,10 +207,68 @@
 
     <!-- Super Grand JavaScript Interactivity -->
     <script>
+        const RAZORPAY_REDIRECT_URL = "https://razorpay.me/@umakantupadhyay7758";
+        const FREE_VIDEO_QUOTA = 2;
+        const IS_PRO_SUBSCRIBED = {{ 'true' if is_subscribed else 'false' }};
+        const SERVER_EDITED_COUNT = {{ edited_videos_count | default(0) }};
+        const STORAGE_COUNT_KEY = "goat_free_videos_used_v1";
+
+        function getUsedVideoCount() {
+            const localVal = parseInt(localStorage.getItem(STORAGE_COUNT_KEY) || "0", 10);
+            const safeLocal = Number.isNaN(localVal) ? 0 : localVal;
+            return Math.max(safeLocal, Number(SERVER_EDITED_COUNT) || 0);
+        }
+
+        function setUsedVideoCount(nextCount) {
+            localStorage.setItem(STORAGE_COUNT_KEY, String(nextCount));
+        }
+
+        function hasExceededFreeLimit() {
+            if (IS_PRO_SUBSCRIBED) return false;
+            return getUsedVideoCount() >= FREE_VIDEO_QUOTA;
+        }
+
+        function goToRazorpayCheckout() {
+            window.location.href = RAZORPAY_REDIRECT_URL;
+        }
+
+        function handleChooseVideoClick(e) {
+            if (e) e.stopPropagation();
+            if (hasExceededFreeLimit()) {
+                goToRazorpayCheckout();
+                return false;
+            }
+            const inputEl = document.getElementById("videoFile");
+            if (inputEl) inputEl.click();
+        }
+
         const fileInput = document.getElementById('videoFile');
         const rawInputVideo = document.getElementById('rawInputVideo');
+
+        (function guardRestrictedPlanParams() {
+            const params = new URLSearchParams(window.location.search);
+            const planParam = (params.get("plan") || "").toLowerCase();
+            if (!IS_PRO_SUBSCRIBED && (planParam === "six_month" || planParam === "6m" || planParam === "yearly" || planParam === "1y" || planParam === "annual")) {
+                goToRazorpayCheckout();
+            }
+        })();
+
+        if (fileInput) {
+            fileInput.addEventListener('click', (e) => {
+                if (hasExceededFreeLimit()) {
+                    e.preventDefault();
+                    goToRazorpayCheckout();
+                    return false;
+                }
+            });
+        }
         
         fileInput.addEventListener('change', (e) => {
+            if (hasExceededFreeLimit()) {
+                fileInput.value = "";
+                goToRazorpayCheckout();
+                return;
+            }
             if(fileInput.files.length > 0) {
                 const file = fileInput.files[0];
                 document.getElementById('fileNameDisplay').innerText = "Selected Master File: " + file.name;
@@ -227,6 +285,10 @@
 
         document.getElementById('uploadForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (hasExceededFreeLimit()) {
+                goToRazorpayCheckout();
+                return;
+            }
             const formData = new FormData(e.target);
             const statusDiv = document.getElementById('brahmaStatus');
             statusDiv.classList.remove('hidden');
@@ -238,7 +300,18 @@
                     body: formData
                 });
                 const data = await response.json();
+                if (data.status === 'payment_required' || response.status === 402) {
+                    setUsedVideoCount(FREE_VIDEO_QUOTA);
+                    window.location.href = data.razorpay_url || RAZORPAY_REDIRECT_URL;
+                    return;
+                }
                 if(data.status === 'success') {
+                    if (!IS_PRO_SUBSCRIBED) {
+                        const nextCount = typeof data.edited_videos_count === 'number'
+                            ? data.edited_videos_count
+                            : (getUsedVideoCount() + 1);
+                        setUsedVideoCount(nextCount);
+                    }
                     statusDiv.innerHTML = "✅ " + data.message;
                     document.getElementById('seoTitle').value = data.seo_title;
                     document.getElementById('seoDesc').value = data.seo_description;
