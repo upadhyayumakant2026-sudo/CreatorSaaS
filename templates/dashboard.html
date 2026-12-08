@@ -3,407 +3,445 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CreatorSaaS GOAT Engine - Sky Blue Autonomous Studio</title>
+    <title>CreatorSaaS GOAT Engine - Super Studio</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 45%, #f0f9ff 100%);
+            background: radial-gradient(circle at top, #7dd3fc 0%, #e0f2fe 45%, #bae6fd 100%);
             color: #0f172a;
             font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
             min-height: 100vh;
-            padding: 18px 14px 48px;
+            padding: 22px 16px 56px;
         }
-        .vertical-stack {
-            max-width: 920px;
+        .super-stack {
+            max-width: 940px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 18px;
         }
-        .sky-card {
-            background: rgba(255, 255, 255, 0.94);
-            border: 2px solid #38bdf8;
-            border-radius: 18px;
-            padding: 18px;
-            box-shadow: 0 10px 25px rgba(2, 132, 199, 0.14);
+        .super-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid #0ea5e9;
+            border-radius: 22px;
+            padding: 20px;
+            box-shadow: 0 14px 32px rgba(3, 105, 161, 0.16);
         }
-        .sky-header {
-            background: linear-gradient(90deg, #0284c7, #0ea5e9, #38bdf8);
+        .super-hero {
+            background: linear-gradient(125deg, #0369a1 0%, #0284c7 48%, #0ea5e9 100%);
             color: #ffffff;
-            border-color: #0369a1;
+            border: 2px solid #38bdf8;
+            box-shadow: 0 18px 38px rgba(2, 132, 199, 0.32);
         }
-        .section-title {
-            font-size: 18px;
-            font-weight: 800;
-            color: #0369a1;
-            margin-bottom: 12px;
+        .card-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1.5px solid #bae6fd;
         }
-        .sky-header .section-title { color: #ffffff; margin-bottom: 6px; }
-        .badge-pill {
-            display: inline-block;
+        .super-hero .card-head {
+            border-bottom-color: rgba(255, 255, 255, 0.25);
+        }
+        .card-title {
+            font-size: 19px;
+            font-weight: 900;
+            color: #0369a1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .super-hero .card-title {
+            color: #ffffff;
+            font-size: 23px;
+        }
+        .super-pill {
             background: #e0f2fe;
             color: #0369a1;
-            border: 1px solid #0284c7;
-            padding: 4px 10px;
+            border: 1.5px solid #0284c7;
+            padding: 5px 12px;
             border-radius: 999px;
             font-size: 12px;
+            font-weight: 800;
+        }
+        .super-hero .super-pill {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+        .meta-strip {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 12px 0 16px;
+            font-size: 13px;
             font-weight: 700;
         }
-        .sky-header .badge-pill {
-            background: rgba(255,255,255,0.22);
-            color: #ffffff;
-            border-color: rgba(255,255,255,0.55);
+        .meta-line {
+            background: rgba(255, 255, 255, 0.16);
+            padding: 9px 13px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
         }
-        .stats-column {
+        .v-list {
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
-        .stat-box {
-            background: #f0f9ff;
-            border: 1px solid #7dd3fc;
-            border-radius: 12px;
-            padding: 12px 14px;
+        .metric-row {
+            background: linear-gradient(90deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 1.5px solid #38bdf8;
+            border-radius: 14px;
+            padding: 13px 16px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            font-weight: 700;
+            justify-content: space-between;
+            gap: 12px;
+            font-weight: 800;
         }
-        .stat-val { color: #0284c7; font-size: 17px; font-weight: 900; }
-        .btn-sky {
-            background: linear-gradient(90deg, #0284c7, #0ea5e9);
+        .metric-num {
+            color: #0369a1;
+            font-size: 18px;
+            font-weight: 900;
+        }
+        .btn-super {
+            background: linear-gradient(90deg, #0369a1, #0284c7, #0ea5e9);
             color: #ffffff;
             border: none;
-            border-radius: 12px;
-            padding: 11px 16px;
-            font-weight: 800;
+            border-radius: 14px;
+            padding: 13px 18px;
+            font-weight: 900;
+            font-size: 14px;
             cursor: pointer;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            font-size: 14px;
+            gap: 9px;
+            box-shadow: 0 8px 18px rgba(2, 132, 199, 0.25);
         }
-        .btn-sky:hover { filter: brightness(1.06); }
-        .btn-outline-sky {
+        .btn-super:hover { filter: brightness(1.07); }
+        .btn-hero-light {
             background: #ffffff;
             color: #0369a1;
+            border: 2px solid #e0f2fe;
+            border-radius: 14px;
+            padding: 13px 18px;
+            font-weight: 900;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+        }
+        .btn-sky-soft {
+            background: #f0f9ff;
+            color: #0369a1;
             border: 2px solid #0284c7;
-            border-radius: 12px;
-            padding: 10px 14px;
+            border-radius: 14px;
+            padding: 11px 16px;
             font-weight: 800;
+            font-size: 13px;
             cursor: pointer;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            font-size: 13px;
         }
-        .vertical-btns {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .field-group {
+        .btn-sky-soft:hover { background: #e0f2fe; }
+        .input-block {
             display: flex;
             flex-direction: column;
             gap: 6px;
             margin-bottom: 12px;
         }
-        .field-group label { font-size: 13px; font-weight: 700; color: #0c4a6e; }
-        .field-group input, .field-group textarea {
+        .input-block label {
+            font-size: 13px;
+            font-weight: 800;
+            color: #0c4a6e;
+        }
+        .input-block input, .input-block textarea {
             width: 100%;
             background: #f8fafc;
-            border: 1.5px solid #7dd3fc;
-            border-radius: 10px;
-            padding: 10px 12px;
+            border: 1.5px solid #38bdf8;
+            border-radius: 12px;
+            padding: 11px 13px;
             font-size: 14px;
             color: #0f172a;
+            font-weight: 600;
         }
         video {
             width: 100%;
-            max-height: 240px;
-            background: #0f172a;
-            border-radius: 12px;
-            border: 2px solid #38bdf8;
+            max-height: 250px;
+            background: #082f49;
+            border-radius: 14px;
+            border: 2px solid #0ea5e9;
         }
         canvas#vidiqThumbCanvas {
             width: 100%;
             height: auto;
-            background: #0f172a;
-            border-radius: 12px;
+            background: #082f49;
+            border-radius: 14px;
             border: 2px solid #0284c7;
             display: block;
         }
-        .feed-box {
-            max-height: 220px;
+        .alert-stream {
+            max-height: 230px;
             overflow-y: auto;
             background: #f0f9ff;
-            border: 1.5px solid #38bdf8;
-            border-radius: 12px;
-            padding: 10px 12px;
+            border: 1.5px solid #0ea5e9;
+            border-radius: 14px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             gap: 8px;
             font-size: 13px;
         }
-        .feed-item {
+        .alert-row {
             background: #ffffff;
             border-left: 4px solid #0284c7;
-            padding: 8px 10px;
-            border-radius: 8px;
+            padding: 8px 11px;
+            border-radius: 9px;
+            font-weight: 600;
         }
-        .status-banner {
+        .status-box {
             background: #e0f2fe;
             border: 1.5px solid #0284c7;
             color: #0c4a6e;
-            border-radius: 12px;
-            padding: 12px;
+            border-radius: 14px;
+            padding: 13px;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 800;
             margin-top: 10px;
         }
-        .locked-tag {
-            background: #fef2f2;
-            color: #b91c1c;
-            border: 1px solid #f87171;
-            padding: 2px 8px;
+        .lock-chip {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+            padding: 3px 9px;
             border-radius: 8px;
             font-size: 11px;
-            font-weight: 800;
+            font-weight: 900;
         }
     </style>
 </head>
 <body>
-<div class="vertical-stack">
+<div class="super-stack">
 
-    <!-- 1. Sky Blue Header (GOAT Badge, Studio 2026, Earnings, Upgrade Pro / VIP) -->
-    <section class="sky-card sky-header">
-        <div class="section-title">
-            <span>🐐 CreatorSaaS GOAT Engine</span>
-            <span class="badge-pill">SUPREME AUTONOMOUS PUBLISHING STUDIO 2026</span>
+    <!-- 1. Super Hero Header -->
+    <section class="super-card super-hero">
+        <div class="card-head">
+            <div class="card-title">🐐 CreatorSaaS GOAT Engine</div>
+            <span class="super-pill">SUPREME AUTONOMOUS PUBLISHING STUDIO 2026</span>
         </div>
-        <p style="font-size: 13px; margin-bottom: 10px;">
-            Earnings: <strong id="refEarnings">₹0</strong> | Copyright License: <strong>Umakant Upadhyay</strong> | Military Security: <strong>ACTIVE</strong> | Bug &amp; Virus Security: <strong>SHIELDED</strong>
-        </p>
-        <div class="vertical-btns">
-            <a href="https://razorpay.me/@umakantupadhyay7758" target="_blank" class="btn-sky" style="background:#ffffff;color:#0369a1;">
+        <div class="meta-strip">
+            <div class="meta-line">Referral Earnings (25%): <span id="refEarnings">₹0</span></div>
+            <div class="meta-line">Copyright License: Umakant Upadhyay</div>
+            <div class="meta-line">Military Security: ACTIVE | Bug &amp; Virus Security: SHIELDED</div>
+        </div>
+        <div class="v-list">
+            <a href="https://razorpay.me/@umakantupadhyay7758" target="_blank" class="btn-hero-light">
                 ⚡ Upgrade Pro / VIP
             </a>
         </div>
     </section>
 
-    <!-- 2. Downloads (12000+), Views (100000), 25% Referral & Referral Link (+₹125) -->
-    <section class="sky-card">
-        <div class="section-title">
-            <span><i class="fa-solid fa-chart-simple"></i> Growth Counters &amp; 25% Referral System</span>
-            <span class="badge-pill" id="quotaStatusBadge">Free Quota: 0 / 2 Videos Used</span>
+    <!-- 2. Growth Counters & 25% Referral System -->
+    <section class="super-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-chart-line"></i> Growth Counters &amp; 25% Referral System</div>
+            <span class="super-pill" id="quotaStatusBadge">Free Quota: 0 / 2 Videos Used</span>
         </div>
-        <div class="stats-column">
-            <div class="stat-box">
+        <div class="v-list">
+            <div class="metric-row">
                 <span>Total Downloads</span>
-                <span class="stat-val" id="downloadsCount">12000+</span>
+                <span class="metric-num" id="downloadsCount">12000+</span>
             </div>
-            <div class="stat-box">
+            <div class="metric-row">
                 <span>Total Views</span>
-                <span class="stat-val" id="viewsCount">100000</span>
+                <span class="metric-num" id="viewsCount">100000</span>
             </div>
-            <div class="stat-box">
+            <div class="metric-row">
                 <span>Referral Commission</span>
-                <span class="stat-val">25%</span>
+                <span class="metric-num">25%</span>
             </div>
-        </div>
-        <div class="vertical-btns" style="margin-top:12px;">
-            <button type="button" onclick="shareReferral()" class="btn-sky">
-                <i class="fa-solid fa-link"></i> Copy Referral Partner Link (+₹125)
+            <button type="button" onclick="shareReferral()" class="btn-super">
+                <i class="fa-solid fa-share-nodes"></i> Copy 25% Referral Partner Link
             </button>
         </div>
     </section>
 
-    <!-- 3. Plans: Monthly (2 Video Limit -> Razorpay) & 6-Month / 1-Year Lock -->
-    <section class="sky-card">
-        <div class="section-title">
-            <span><i class="fa-solid fa-lock"></i> Subscription Plans &amp; Access Control</span>
-            <span class="badge-pill" id="planBadge">Plan: Free / Monthly Trial</span>
+    <!-- 3. Subscription Plans & Access Control -->
+    <section class="super-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-shield"></i> Subscription Plans &amp; Access Control</div>
+            <span class="super-pill" id="planBadge">Plan: Free / Monthly Trial</span>
         </div>
-        <div class="stats-column">
-            <div class="stat-box">
+        <div class="v-list">
+            <div class="metric-row">
                 <span>Monthly Pack (2 Video Limit Then Redirect to Razorpay)</span>
-                <button type="button" onclick="selectPlan('monthly')" class="btn-outline-sky">Monthly Pack</button>
+                <button type="button" onclick="selectPlan('monthly')" class="btn-sky-soft">Monthly Pack</button>
             </div>
-            <div class="stat-box">
-                <span>6-Month Pack <span class="locked-tag">LOCKED WITHOUT SUBSCRIPTION</span></span>
-                <button type="button" onclick="selectPlan('six_month')" class="btn-outline-sky">6-Month Pack</button>
+            <div class="metric-row">
+                <span>6-Month Pack <span class="lock-chip">LOCKED WITHOUT SUBSCRIPTION</span></span>
+                <button type="button" onclick="selectPlan('six_month')" class="btn-sky-soft">6-Month Pack</button>
             </div>
-            <div class="stat-box">
-                <span>1-Year Pack <span class="locked-tag">LOCKED WITHOUT SUBSCRIPTION</span></span>
-                <button type="button" onclick="selectPlan('yearly')" class="btn-outline-sky">1-Year Pack</button>
+            <div class="metric-row">
+                <span>1-Year Pack <span class="lock-chip">LOCKED WITHOUT SUBSCRIPTION</span></span>
+                <button type="button" onclick="selectPlan('yearly')" class="btn-sky-soft">1-Year Pack</button>
             </div>
         </div>
     </section>
 
-    <!-- 4. Raw Video & Autonomous Studio + Dual Video Previews -->
-    <section class="sky-card">
-        <div class="section-title">
-            <span><i class="fa-solid fa-clapperboard"></i> Raw Video &amp; Autonomous Studio</span>
-            <span class="badge-pill">Instant Output</span>
+    <!-- 4. Raw Video & Edited Video Studio -->
+    <section class="super-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-film"></i> Raw Video &amp; Autonomous Studio</div>
+            <span class="super-pill">Instant Processing</span>
         </div>
-        <form id="uploadForm" class="vertical-btns">
-            <button type="button" id="chooseVideoBtn" onclick="handleChooseVideoClick(event)" class="btn-outline-sky">
+        <form id="uploadForm" class="v-list">
+            <button type="button" id="chooseVideoBtn" onclick="handleChooseVideoClick(event)" class="btn-sky-soft">
                 <i class="fa-solid fa-folder-open"></i> Choose Video
             </button>
             <input type="file" id="videoFile" name="video_file" accept="video/*" style="display:none;">
-            <div id="fileNameDisplay" style="font-size:13px;font-weight:700;color:#0369a1;">No video selected yet</div>
-            <button type="submit" class="btn-sky">
+            <div id="fileNameDisplay" style="font-size:13px;font-weight:800;color:#0369a1;">No video selected yet</div>
+            <button type="submit" class="btn-super">
                 <i class="fa-solid fa-wand-magic-sparkles"></i> RUN GOAT SUPREME PROCESSING &amp; 5 BRAHMASHTRAS
             </button>
         </form>
 
-        <div class="field-group" style="margin-top:14px;">
+        <div class="input-block" style="margin-top:16px;">
             <label>Raw Input Feed &amp; Raw Video Views</label>
             <video id="rawInputVideo" controls></video>
-            <div style="font-size:13px;font-weight:700;color:#0c4a6e;">Raw Video Views: <span id="rawViewsCount">100000</span></div>
+            <div style="font-size:13px;font-weight:800;color:#0c4a6e;">Raw Video Views: <span id="rawViewsCount">100000</span></div>
         </div>
 
-        <div class="field-group">
+        <div class="input-block">
             <label>GOAT Mastered Output Studio &amp; Edited Video Views</label>
             <video id="outputVideo" controls></video>
-            <div id="outputPlaceholder" style="font-size:12px;color:#475569;">Waiting for master execution...</div>
-            <div style="font-size:13px;font-weight:700;color:#0284c7;">Edited Video Views: <span id="editedViewsCount">0</span></div>
+            <div id="outputPlaceholder" style="font-size:12px;font-weight:700;color:#0369a1;">Waiting for master execution...</div>
+            <div style="font-size:13px;font-weight:800;color:#0284c7;">Edited Video Views: <span id="editedViewsCount">0</span></div>
         </div>
     </section>
 
-    <!-- 5. Edited Video Title, SEO (98/100), Tags, Hashtags, Description, Download & Copy Link -->
-    <section class="sky-card">
-        <div class="section-title">
-            <span><i class="fa-solid fa-magnifying-glass-chart"></i> VidIQ AI SEO, Tags, Hashtags &amp; Export</span>
+    <!-- 5. Edited Video SEO, Tags, Hashtags, Description, Download & Copy Link -->
+    <section class="super-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-rocket"></i> VidIQ AI SEO, Tags, Hashtags &amp; Export</div>
         </div>
-        <div class="field-group">
+        <div class="input-block">
             <label for="seoTitle">Viral Optimized Title (98/100 Score):</label>
             <input type="text" id="seoTitle" readonly placeholder="Viral Optimized Title (98/100 Score)">
         </div>
-        <div class="field-group">
+        <div class="input-block">
             <label for="seoDesc">Viral Description &amp; Monetization Tags:</label>
             <textarea id="seoDesc" rows="3" readonly placeholder="Viral Description & Monetization Tags"></textarea>
         </div>
-        <div class="field-group">
+        <div class="input-block">
             <label for="seoTags">Tags</label>
             <input type="text" id="seoTags" readonly placeholder="viral video, creator saas, goat engine, video editing">
         </div>
-        <div class="field-group">
+        <div class="input-block">
             <label for="seoHashtags">Hashtags</label>
             <input type="text" id="seoHashtags" readonly placeholder="#CreatorSaaS #GOATEngine #ViralVideo #UmakantUpadhyay">
         </div>
-        <div class="field-group">
+        <div class="input-block">
             <label for="editedVideoLink">Edited Video Link</label>
             <input type="text" id="editedVideoLink" readonly value="/process_output/GOAT_Mastered_Sample.mp4">
         </div>
-        <div class="vertical-btns">
-            <a id="downloadEditedBtn" href="/process_output/GOAT_Mastered_Sample.mp4?download=1" download class="btn-sky">
+        <div class="v-list">
+            <a id="downloadEditedBtn" href="/process_output/GOAT_Mastered_Sample.mp4?download=1" download class="btn-super">
                 <i class="fa-solid fa-download"></i> Download Edited Video
             </a>
-            <button type="button" onclick="copyEditedVideoLink()" class="btn-outline-sky">
+            <button type="button" onclick="copyEditedVideoLink()" class="btn-sky-soft">
                 <i class="fa-solid fa-copy"></i> Copy Edited Video Link
             </button>
         </div>
     </section>
 
-    <!-- 6. The 5 Brahmastra Tools & #brahmaStatus -->
-    <section class="sky-card">
-        <div class="section-title">
-            <span><i class="fa-solid fa-bolt"></i> The 5 Brahmastra Tools</span>
+    <!-- 6. The 5 Brahmastra Tools -->
+    <section class="super-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-bolt"></i> The 5 Brahmastra Tools</div>
         </div>
-        <div class="vertical-btns">
-            <button type="button" onclick="runBrahma('/apply_copyright_shield')" class="btn-outline-sky">🛡️ AI Copyright Shield (100% Safe)</button>
-            <button type="button" onclick="runBrahma('/generate_viral_trend')" class="btn-outline-sky">📈 Trend-Jacking Viral Hook</button>
-            <button type="button" onclick="runBrahma('/global_clone_translate')" class="btn-outline-sky">🌍 Multi-Language Global Clone</button>
-            <button type="button" onclick="runBrahma('/inject_affiliate_links')" class="btn-outline-sky">💰 Smart Affiliate Injector</button>
-            <button type="button" onclick="runBrahma('/generate_emotion_voice')" class="btn-outline-sky">🎙️ Voice of Emotion Studio</button>
+        <div class="v-list">
+            <button type="button" onclick="runBrahma('/apply_copyright_shield')" class="btn-sky-soft">🛡️ AI Copyright Shield (100% Safe)</button>
+            <button type="button" onclick="runBrahma('/generate_viral_trend')" class="btn-sky-soft">📈 Trend-Jacking Viral Hook</button>
+            <button type="button" onclick="runBrahma('/global_clone_translate')" class="btn-sky-soft">🌍 Multi-Language Global Clone</button>
+            <button type="button" onclick="runBrahma('/inject_affiliate_links')" class="btn-sky-soft">💰 Smart Affiliate Injector</button>
+            <button type="button" onclick="runBrahma('/generate_emotion_voice')" class="btn-sky-soft">🎙️ Voice of Emotion Studio</button>
         </div>
-        <div id="brahmaStatus" class="status-banner" style="display:none;"></div>
+        <div id="brahmaStatus" class="status-box" style="display:none;"></div>
     </section>
 
-    <!-- 7. One-Tap Native Publisher: YouTube Studio, Facebook Page, Instagram & Twitter -->
-    <section class="sky-card">
-        <div class="section-title">
-            <span><i class="fa-solid fa-share-from-square"></i> One-Tap Native Publisher</span>
+    <!-- 7. One-Tap Native Publisher -->
+    <section class="super-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-share-from-square"></i> One-Tap Native Publisher</div>
         </div>
-        <div class="vertical-btns">
-            <a href="https://studio.youtube.com" target="_blank" class="btn-outline-sky">
-                <i class="fa-brands fa-youtube"></i> YouTube Studio
-            </a>
-            <a href="https://www.facebook.com" target="_blank" class="btn-outline-sky">
-                <i class="fa-brands fa-facebook"></i> Facebook Page
-            </a>
-            <a href="https://www.instagram.com" target="_blank" class="btn-outline-sky">
-                <i class="fa-brands fa-instagram"></i> Instagram
-            </a>
-            <a href="https://twitter.com" target="_blank" class="btn-outline-sky">
-                <i class="fa-brands fa-twitter"></i> Twitter
-            </a>
+        <div class="v-list">
+            <a href="https://studio.youtube.com" target="_blank" class="btn-sky-soft"><i class="fa-brands fa-youtube"></i> YouTube Studio</a>
+            <a href="https://www.facebook.com" target="_blank" class="btn-sky-soft"><i class="fa-brands fa-facebook"></i> Facebook Page</a>
+            <a href="https://www.instagram.com" target="_blank" class="btn-sky-soft"><i class="fa-brands fa-instagram"></i> Instagram</a>
+            <a href="https://twitter.com" target="_blank" class="btn-sky-soft"><i class="fa-brands fa-twitter"></i> Twitter</a>
         </div>
     </section>
 
-    <!-- 8. VidIQ Title Score, Thumbnail Generator & PNG Download (1280x720) -->
-    <section id="vidiqRankingThumbSuite" class="sky-card">
-        <div class="section-title">
-            <span><i class="fa-solid fa-wand-sparkles"></i> VidIQ Title Score, Thumbnail Generator &amp; PNG Download</span>
+    <!-- 8. VidIQ Title Score, Thumbnail Generator & PNG Download -->
+    <section id="vidiqRankingThumbSuite" class="super-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-wand-sparkles"></i> VidIQ Title Score, Thumbnail Generator &amp; PNG Download</div>
         </div>
-        <div class="stat-box" style="margin-bottom:12px;">
+        <div class="metric-row" style="margin-bottom:12px;">
             <div>
-                <div>Title Score: <strong id="vidiqScoreNum">0</strong> / 100 <span class="badge-pill" id="vidiqRankBadge">Needs Work</span></div>
+                <div>Title Score: <strong id="vidiqScoreNum">0</strong> / 100 <span class="super-pill" id="vidiqRankBadge">Needs Work</span></div>
                 <div id="vidiqScoreAdvice" style="font-size:12px;color:#0c4a6e;margin-top:4px;">Headline likhein ya video chunein — score aur thumbnail turant banega.</div>
             </div>
         </div>
-        <div class="field-group">
+        <div class="input-block">
             <label for="vidiqHeadlineInput">Thumbnail Headline Text</label>
             <input type="text" id="vidiqHeadlineInput" placeholder="Example: 5 Secret Tips for Viral Reels 2026">
         </div>
-        <div class="vertical-btns" style="margin-bottom:14px;">
-            <button type="button" onclick="updateVidiqAndThumbnail()" class="btn-outline-sky">
-                Generate Score &amp; Thumbnail
-            </button>
-            <button type="button" onclick="downloadVidiqThumbnailPng()" class="btn-sky">
-                Download Thumbnail (PNG)
-            </button>
+        <div class="v-list" style="margin-bottom:14px;">
+            <button type="button" onclick="updateVidiqAndThumbnail()" class="btn-sky-soft">Generate Score &amp; Thumbnail</button>
+            <button type="button" onclick="downloadVidiqThumbnailPng()" class="btn-super">Download Thumbnail (PNG)</button>
         </div>
-        <div class="field-group">
+        <div class="input-block">
             <label>Thumbnail Preview (1280x720)</label>
             <canvas id="vidiqThumbCanvas" width="1280" height="720"></canvas>
         </div>
     </section>
 
-    <!-- 9. Live Buyers & 100+ Messages Every 30 Seconds -->
-    <section class="sky-card">
-        <div class="section-title">
-            <span><i class="fa-solid fa-bell"></i> Live Buyers &amp; 100+ Messages (Every 30s)</span>
-            <span class="badge-pill" id="liveMsgCounter">100+ Live Alerts</span>
+    <!-- 9. Live Buyers & 100+ Messages (Every 30s) -->
+    <section class="super-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-bell"></i> Live Buyers &amp; 100+ Messages (Every 30s)</div>
+            <span class="super-pill" id="liveMsgCounter">102 Live Alerts (Every 30s)</span>
         </div>
-        <div class="stats-column" style="margin-bottom:12px;">
-            <div class="stat-box"><span>Rahul (Dehradun)</span><span class="stat-val">Monthly Pack</span></div>
-            <div class="stat-box"><span>Sonia</span><span class="stat-val">6 Month Pack</span></div>
-            <div class="stat-box"><span>Mohsin</span><span class="stat-val">1 Year Pack</span></div>
+        <div class="v-list" style="margin-bottom:12px;">
+            <div class="metric-row"><span>Rahul (Dehradun)</span><span class="metric-num">Monthly Pack</span></div>
+            <div class="metric-row"><span>Sonia</span><span class="metric-num">6 Month Pack</span></div>
+            <div class="metric-row"><span>Mohsin</span><span class="metric-num">1 Year Pack</span></div>
         </div>
-        <div id="liveMessagesFeed" class="feed-box"></div>
+        <div id="liveMessagesFeed" class="alert-stream"></div>
     </section>
 
-    <!-- 10. Military Security, Copyright License (Umakant Upadhyay) & Bug/Virus Security -->
-    <section class="sky-card">
-        <div class="section-title">
-            <span><i class="fa-solid fa-shield-halved"></i> Military Security, Copyright &amp; Bug/Virus Security</span>
+    <!-- 10. Military Security, Copyright & Bug/Virus Security -->
+    <section class="super-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-shield-halved"></i> Military Security, Copyright &amp; Bug/Virus Security</div>
         </div>
-        <div class="stats-column">
-            <div class="stat-box"><span>Military Security</span><span class="stat-val">AES-256 Hardened</span></div>
-            <div class="stat-box"><span>Copyright License</span><span class="stat-val">Umakant Upadhyay</span></div>
-            <div class="stat-box"><span>Bug &amp; Virus Security</span><span class="stat-val">Real-Time Clean</span></div>
+        <div class="v-list">
+            <div class="metric-row"><span>Military Security</span><span class="metric-num">AES-256 Hardened</span></div>
+            <div class="metric-row"><span>Copyright License</span><span class="metric-num">Umakant Upadhyay</span></div>
+            <div class="metric-row"><span>Bug &amp; Virus Security</span><span class="metric-num">Real-Time Clean</span></div>
         </div>
     </section>
 
@@ -458,7 +496,7 @@
                 return;
             }
             document.getElementById("planBadge").textContent = "Plan: Monthly (2 Video Limit)";
-            alert("Monthly pack selected: 2 videos included, then redirect to Razorpay.");
+            alert("Monthly pack selected: 2 free videos included, then Razorpay redirect.");
             return;
         }
         if (planKey === "six_month" || planKey === "yearly") {
@@ -587,9 +625,9 @@
             const res = await fetch("/simulate_referral_share", { method: "POST" });
             const data = await res.json();
             document.getElementById("refEarnings").textContent = "₹" + (data.referral_earnings || 0);
-            alert(data.message || "Referral link copied!");
+            alert(data.message || "25% referral partner link copied!");
         } catch (err) {
-            alert("Referral link copied successfully!");
+            alert("25% referral partner link copied!");
         }
     }
 
@@ -765,7 +803,7 @@
         const frag = document.createDocumentFragment();
         for (let i = 1; i <= 102; i++) {
             const div = document.createElement("div");
-            div.className = "feed-item";
+            div.className = "alert-row";
             const buyerLine = buyers[(i + batchCounter) % buyers.length];
             div.textContent = "[Batch #" + batchCounter + " - Msg #" + i + "] " + buyerLine + " | Military & Virus Shield Active";
             frag.appendChild(div);
