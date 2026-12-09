@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CreatorSaaS - Studio Login</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background: radial-gradient(circle at top, #1c2541 0%, #0b132b 100%);
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background: #1c2541;
+            border: 2px solid #3a506b;
+            border-radius: 14px;
+            padding: 30px 26px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
+        }
+        .brand {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+        .brand h1 {
+            font-size: 26px;
+            color: #48cae4;
+            margin: 0 0 6px 0;
+        }
+        .brand p {
+            font-size: 13px;
+            color: #caf0f8;
+            margin: 0;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #90e0ef;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid #3a506b;
+            background: #0b132b;
+            color: #ffffff;
+            font-size: 14px;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #48cae4;
+        }
+        .btn-submit {
+            width: 100%;
+            background: #2a9d8f;
+            color: #ffffff;
+            border: none;
+            padding: 13px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+        .btn-submit:hover {
+            background: #21867a;
+        }
+        .links {
+            margin-top: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: center;
+        }
+        .links a {
+            color: #48cae4;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .error-msg {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #fecaca;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+        .license-note {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #3a506b;
+            text-align: center;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+<div class="login-card">
+    <div class="brand">
+        <h1>🚀 CreatorSaaS Login</h1>
+        <p>GOAT Autonomous Publishing Studio 2026</p>
+    </div>
+
+    {% if error %}
+    <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+        <div class="form-group">
+            <label for="creator_name">Your Name</label>
+            <input type="text" id="creator_name" name="creator_name" placeholder="Apna naam likhein" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" placeholder="example@gmail.com" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Password daalein" required>
+        </div>
+        <button type="submit" class="btn-submit">🔐 Login &amp; Open Studio Dashboard</button>
+    </form>
+
+    <div class="links">
+        <a href="/">← Back to Home (Landing Page)</a>
+        <a href="https://razorpay.me/@umakantupadhyay7758" target="_blank">⚡ Direct Pro Upgrade via Razorpay</a>
+    </div>
+
+    <div class="license-note">
+        Copyright License: Umakant Upadhyay • 25% Referral • 2 Free Videos Limit
+    </div>
+</div>
+</body>
+</html>
