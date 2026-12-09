@@ -3,7 +3,7 @@ import re
 import shutil
 from flask import (
     Flask, render_template, render_template_string,
-    request, jsonify, send_from_directory
+    request, jsonify, redirect, url_for, session, send_from_directory
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -63,6 +63,45 @@ def build_metadata(raw_filename):
 
 
 @app.route('/')
+def index():
+    index_path = os.path.join(TEMPLATE_DIR, 'index.html')
+    if os.path.isfile(index_path):
+        return render_template('index.html')
+    dash_path = os.path.join(TEMPLATE_DIR, 'dashboard.html')
+    if os.path.isfile(dash_path):
+        return render_template(
+            'dashboard.html',
+            is_subscribed=usage_state['is_subscribed'],
+            edited_videos_count=usage_state['edited_videos_count']
+        )
+    return render_template_string("<h1>CreatorSaaS GOAT Engine</h1><p>Place index.html, login.html, dashboard.html in templates/</p>")
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    error = None
+    if request.method == 'POST':
+        creator_name = (request.form.get('creator_name') or '').strip()
+        email = (request.form.get('email') or '').strip()
+        password = (request.form.get('password') or '').strip()
+        if not creator_name or not email or not password:
+            error = "कृपया नाम, ईमेल और पासवर्ड तीनों भरें।"
+        else:
+            session['user'] = {'name': creator_name, 'email': email}
+            return redirect(url_for('dashboard'))
+
+    login_path = os.path.join(TEMPLATE_DIR, 'login.html')
+    if os.path.isfile(login_path):
+        return render_template('login.html', error=error)
+    return render_template_string("<h1>Login</h1><p>Place login.html inside templates/</p>"), 404
+
+
+@app.route('/logout')
+def logout():
+    session.pop('user', None)
+    return redirect(url_for('index'))
+
+
 @app.route('/dashboard')
 def dashboard():
     plan_param = (request.args.get('plan') or '').strip().lower()
@@ -77,6 +116,7 @@ def dashboard():
     if os.path.isfile(template_path):
         return render_template(
             'dashboard.html',
+            user=session.get('user'),
             is_subscribed=usage_state['is_subscribed'],
             edited_videos_count=usage_state['edited_videos_count']
         )
