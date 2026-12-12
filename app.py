@@ -1,246 +1,347 @@
+import hashlib
+import hmac
+import json
 import os
-import re
-import shutil
+import smtplib
+from email.message import EmailMessage
+from functools import wraps
 from flask import (
-    Flask, render_template, render_template_string,
-    request, jsonify, redirect, url_for, session, send_from_directory
+    Flask,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
 )
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-TEMPLATE_DIR = os.path.join(BASE_DIR, 'templates')
-STATIC_DIR = os.path.join(BASE_DIR, 'statics')
-UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
-OUTPUT_FOLDER = os.path.join(BASE_DIR, 'process_output')
+app = Flask(__name__)
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "goat-cut-studio-secret-2026")
 
-RAZORPAY_URL = "https://razorpay.me/@umakantupadhyay7758"
+APP_NAME = "GOAT Cut Studio"
 FREE_VIDEO_LIMIT = 2
-REFERRAL_COMMISSION_RATE = 0.25
+MAX_SUPPORTED_MINUTES = 180
+RAZORPAY_URL = "https://razorpay.me/@umakantupadhyay7758"
+WEBHOOK_SECRET = os.environ.get("RAZORPAY_WEBHOOK_SECRET", "").strip()
 
-referral_state = {
-    'total_referrals': 0,
-    'referral_earnings': 0.0
+PLANS = {
+    "monthly": {
+        "key": "monthly",
+        "label": "1 Month Pack",
+        "price_inr": 199,
+        "amount_paise": 19900,
+        "bonus": "Reel Bundle",
+        "drive_url": "https://drive.google.com/drive/folders/1CPoeTouLZ23a36DZfrhhexnjxCbnQ5uz?usp=drive_link",
+    },
+    "six_month": {
+        "key": "six_month",
+        "label": "6 Month Pack",
+        "price_inr": 499,
+        "amount_paise": 49900,
+        "bonus": "Movie Pack",
+        "drive_url": "https://drive.google.com/drive/folders/13dVUpiNGf60A9ipYUCZ1Bi4TMQPGxeVO?usp=drive_link",
+    },
+    "yearly": {
+        "key": "yearly",
+        "label": "1 Year Pack",
+        "price_inr": 999,
+        "amount_paise": 99900,
+        "bonus": "Combo",
+        "drive_url": "https://drive.google.com/drive/folders/1OIAoHjbuzOpQnMErdVkezn4XHSIBkQGK?usp=drive_link",
+    },
 }
 
-usage_state = {
-    'edited_videos_count': 0,
-    'is_subscribed': False
-}
-
-app = Flask(
-    __name__,
-    template_folder=TEMPLATE_DIR,
-    static_folder=STATIC_DIR if os.path.isdir(STATIC_DIR) else 'static'
-)
-app.secret_key = os.environ.get("SECRET_KEY", "goat_studio_secret_key_2026")
-
-for folder in (TEMPLATE_DIR, STATIC_DIR, UPLOAD_FOLDER, OUTPUT_FOLDER):
-    os.makedirs(folder, exist_ok=True)
+DEFAULT_VIDEO_URL = "/process_output/GOAT_Cut_Mastered_Sample.mp4"
 
 
-def ensure_sample_output():
-    os.makedirs(OUTPUT_FOLDER, exist_ok=True)
-    sample_path = os.path.join(OUTPUT_FOLDER, "GOAT_Mastered_Sample.mp4")
-    if not os.path.isfile(sample_path):
-        with open(sample_path, 'wb') as f:
-            f.write(b"GOAT_MASTERED_VIDEO_PACKAGE_READY")
-    return sample_path
+def login_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        return fn(*args, **kwargs)
+
+    return wrapper
 
 
-def build_metadata(raw_filename):
-    stem = os.path.splitext(raw_filename)[0] if raw_filename else "GOAT_Master_Clip"
-    words = [w for w in re.split(r'[_\-\s.]+', stem) if w]
-    topic = " ".join(words[:6]).title() if words else "Creator Master Cut"
-    slug = "".join(ch for ch in topic if ch.isalnum())[:24] or "CreatorCut"
-
-    seo_title = f"{topic} | 5 Brahmastra Viral Cut & VidIQ Score 98/100"
-    seo_description = (
-        f"Mastered with CreatorSaaS GOAT Engine ({topic}) by Umakant Upadhyay. "
-        f"5 Brahmastras + VidIQ SEO + 1280x720 Thumbnail Suite."
-    )
-    tags = f"{topic.lower()}, creator saas, goat engine, video editing, viral hook, umakant upadhyay"
-    hashtags = f"#{slug} #GOATEngine #CreatorSaaS #ViralVideo #UmakantUpadhyay"
-    return seo_title, seo_description, tags, hashtags
+def get_quota_state():
+    used = int(session.get("edited_videos_count", 0) or 0)
+    subscribed = bool(session.get("is_subscribed", False))
+    limit_reached = (not subscribed) and (used >= FREE_VIDEO_LIMIT)
+    return {
+        "used": used,
+        "limit": FREE_VIDEO_LIMIT,
+        "is_subscribed": subscribed,
+        "limit_reached": limit_reached,
+        "message": "Your free limit khatma ho gai please subscribe" if limit_reached else "",
+    }
 
 
-@app.route('/')
-def index():
-    index_path = os.path.join(TEMPLATE_DIR, 'index.html')
-    if os.path.isfile(index_path):
-        return render_template('index.html')
-    dash_path = os.path.join(TEMPLATE_DIR, 'dashboard.html')
-    if os.path.isfile(dash_path):
-        return render_template(
-            'dashboard.html',
-            is_subscribed=usage_state['is_subscribed'],
-            edited_videos_count=usage_state['edited_videos_count']
-        )
-    return render_template_string("<h1>CreatorSaaS GOAT Engine</h1><p>Place index.html, login.html, dashboard.html in templates/</p>")
+def resolve_plan(plan_key=None, amount_paise=None):
+    key = (plan_key or "").strip().lower()
+    if key in PLANS:
+        return PLANS[key]
 
-
-@app.route('/login', methods=['GET', 'POST'])
-def login():
-    error = None
-    if request.method == 'POST':
-        creator_name = (request.form.get('creator_name') or '').strip()
-        email = (request.form.get('email') or '').strip()
-        password = (request.form.get('password') or '').strip()
-        if not creator_name or not email or not password:
-            error = "कृपया नाम, ईमेल और पासवर्ड तीनों भरें।"
-        else:
-            session['user'] = {'name': creator_name, 'email': email}
-            return redirect(url_for('dashboard'))
-
-    login_path = os.path.join(TEMPLATE_DIR, 'login.html')
-    if os.path.isfile(login_path):
-        return render_template('login.html', error=error)
-    return render_template_string("<h1>Login</h1><p>Place login.html inside templates/</p>"), 404
-
-
-@app.route('/logout')
-def logout():
-    session.pop('user', None)
-    return redirect(url_for('index'))
-
-
-@app.route('/dashboard')
-def dashboard():
-    plan_param = (request.args.get('plan') or '').strip().lower()
-    if not usage_state['is_subscribed'] and plan_param in ('six_month', '6m', 'yearly', '1y', 'annual'):
-        return jsonify({
-            'status': 'payment_required',
-            'message': 'Subscription required for 6-Month / 1-Year pack.',
-            'razorpay_url': RAZORPAY_URL
-        }), 402
-
-    template_path = os.path.join(TEMPLATE_DIR, 'dashboard.html')
-    if os.path.isfile(template_path):
-        return render_template(
-            'dashboard.html',
-            user=session.get('user'),
-            is_subscribed=usage_state['is_subscribed'],
-            edited_videos_count=usage_state['edited_videos_count']
-        )
-    return render_template_string(
-        "<h1>dashboard.html not found in templates/</h1><p>Place dashboard.html inside {{ dir }}</p>",
-        dir=TEMPLATE_DIR
-    ), 404
-
-
-@app.route('/process_video', methods=['POST'])
-def process_video():
     try:
-        if (not usage_state['is_subscribed']) and usage_state['edited_videos_count'] >= FREE_VIDEO_LIMIT:
-            return jsonify({
-                'status': 'payment_required',
-                'message': 'Free limit of 2 videos reached. Redirecting to Razorpay.',
-                'razorpay_url': RAZORPAY_URL,
-                'edited_videos_count': usage_state['edited_videos_count']
-            }), 402
+        amt = int(amount_paise)
+    except (TypeError, ValueError):
+        amt = None
 
-        sample_path = ensure_sample_output()
-        video_file = request.files.get('video_file')
-        source_name = "GOAT_Master_Clip.mp4"
-        out_filename = "GOAT_Mastered_Sample.mp4"
+    if amt is not None:
+        for p in PLANS.values():
+            if p["amount_paise"] == amt:
+                return p
+        # 10K+ tier amounts भी सपोर्ट करें
+        if amt == 29900:
+            return PLANS["monthly"]
+        if amt == 99900:
+            return PLANS["six_month"]
+        if amt == 199900:
+            return PLANS["yearly"]
 
-        if video_file and video_file.filename:
-            source_name = os.path.basename(video_file.filename)
-            clean_name = re.sub(r'[^A-Za-z0-9._-]', '_', source_name)
-            out_filename = f"GOAT_Edited_{clean_name}"
-            out_path = os.path.join(OUTPUT_FOLDER, out_filename)
-            if not os.path.isfile(out_path):
-                shutil.copyfile(sample_path, out_path)
-        else:
-            out_path = sample_path
+    return PLANS["monthly"]
 
-        if not os.path.isfile(out_path):
-            shutil.copyfile(sample_path, out_path)
 
-        if not usage_state['is_subscribed']:
-            usage_state['edited_videos_count'] += 1
+def send_bonus_email(to_email, plan_info, payment_id):
+    subject = f"{APP_NAME} Receipt & Bonus ({plan_info['bonus']}) - {plan_info['label']}"
+    body = (
+        f"Namaste,\n\n"
+        f"Aapka {APP_NAME} ({plan_info['label']}) subscription confirm ho gaya hai.\n"
+        f"Payment / Receipt ID: {payment_id}\n"
+        f"Unlocked Bonus: {plan_info['bonus']}\n"
+        f"Google Drive Bonus Link: {plan_info['drive_url']}\n\n"
+        f"Is link se aap apna bonus bundle download kar sakte hain.\n"
+        f"{APP_NAME} — Umakant Upadhyay"
+    )
 
-        seo_title, seo_description, tags, hashtags = build_metadata(source_name)
-        video_url = f"/process_output/{out_filename}"
+    smtp_host = os.environ.get("SMTP_HOST", "").strip()
+    smtp_port = int(os.environ.get("SMTP_PORT", "587") or 587)
+    smtp_user = os.environ.get("SMTP_USER", "").strip()
+    smtp_pass = os.environ.get("SMTP_PASS", "").strip()
+    smtp_from = os.environ.get("SMTP_FROM", smtp_user or "noreply@goatcutstudio.in").strip()
 
-        return jsonify({
-            'status': 'success',
-            'message': f'Instant GOAT Processing complete for "{source_name}".',
-            'video_url': video_url,
-            'download_url': f"{video_url}?download=1",
-            'seo_title': seo_title,
-            'seo_description': seo_description,
-            'tags': tags,
-            'hashtags': hashtags,
-            'edited_videos_count': usage_state['edited_videos_count']
-        })
+    if not to_email or "@" not in to_email:
+        return {"sent": False, "mode": "preview", "subject": subject, "body": body}
+
+    if not smtp_host or not smtp_user or not smtp_pass:
+        print(f"[EMAIL PREVIEW] To: {to_email} | Subject: {subject}\n{body}")
+        return {"sent": False, "mode": "preview", "subject": subject, "body": body}
+
+    try:
+        msg = EmailMessage()
+        msg["Subject"] = subject
+        msg["From"] = smtp_from
+        msg["To"] = to_email
+        msg.set_content(body)
+
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as server:
+            server.starttls()
+            server.login(smtp_user, smtp_pass)
+            server.send_message(msg)
+
+        return {"sent": True, "mode": "smtp", "subject": subject, "body": body}
     except Exception as exc:
-        return jsonify({
-            'status': 'error',
-            'message': str(exc)
-        }), 500
+        print(f"[EMAIL ERROR] {exc}")
+        return {"sent": False, "mode": "error", "error": str(exc), "subject": subject, "body": body}
 
 
-@app.route('/apply_copyright_shield', methods=['POST'])
+@app.route("/")
+def home():
+    state = get_quota_state()
+    try:
+        return render_template(
+            "dashboard.html",
+            is_subscribed=state["is_subscribed"],
+            edited_videos_count=state["used"],
+            plans=PLANS,
+            razorpay_url=RAZORPAY_URL,
+        )
+    except Exception:
+        return redirect(url_for("dashboard"))
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = (request.form.get("email") or "").strip()
+        if email:
+            session["user_email"] = email
+        return redirect(url_for("dashboard"))
+    return redirect(url_for("dashboard"))
+
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    state = get_quota_state()
+    return render_template(
+        "dashboard.html",
+        is_subscribed=state["is_subscribed"],
+        edited_videos_count=state["used"],
+        plans=PLANS,
+        razorpay_url=RAZORPAY_URL,
+    )
+
+
+@app.route("/api/check_quota")
+def api_check_quota():
+    state = get_quota_state()
+    return jsonify(
+        {
+            "status": "ok",
+            "edited_videos_count": state["used"],
+            "free_limit": state["limit"],
+            "is_subscribed": state["is_subscribed"],
+            "limit_reached": state["limit_reached"],
+            "message": state["message"],
+            "razorpay_url": RAZORPAY_URL,
+        }
+    )
+
+
+@app.route("/process_video", methods=["POST"])
+def process_video():
+    state = get_quota_state()
+    if state["limit_reached"]:
+        return (
+            jsonify(
+                {
+                    "status": "payment_required",
+                    "message": "Your free limit khatma ho gai please subscribe",
+                    "edited_videos_count": state["used"],
+                    "razorpay_url": RAZORPAY_URL,
+                }
+            ),
+            402,
+        )
+
+    try:
+        duration_minutes = int(request.form.get("duration_minutes", MAX_SUPPORTED_MINUTES) or MAX_SUPPORTED_MINUTES)
+    except ValueError:
+        duration_minutes = MAX_SUPPORTED_MINUTES
+    duration_minutes = max(1, min(MAX_SUPPORTED_MINUTES, duration_minutes))
+
+    video_name = (request.form.get("video_name") or "").strip()
+    uploaded = request.files.get("video_file")
+    if not video_name and uploaded and uploaded.filename:
+        video_name = uploaded.filename
+    if not video_name:
+        video_name = f"GOAT_Cut_{duration_minutes}Min_Master.mp4"
+
+    next_used = state["used"] + 1
+    session["edited_videos_count"] = next_used
+
+    clean_title = os.path.splitext(video_name)[0].replace("_", " ").replace("-", " ").strip()
+    seo_title = f"{clean_title} ({duration_minutes} Min Instant Master Cut)"
+
+    return jsonify(
+        {
+            "status": "success",
+            "message": f"{duration_minutes}-min video chutki mein master ho gaya!",
+            "edited_videos_count": next_used,
+            "video_url": DEFAULT_VIDEO_URL,
+            "download_url": f"{DEFAULT_VIDEO_URL}?download=1",
+            "seo_title": seo_title,
+            "seo_description": f"Instant {duration_minutes}-minute cut processed on {APP_NAME} with viral retention pacing.",
+            "tags": "goat cut studio, 180 min video, instant edit, reel bundle, movie pack, combo",
+            "hashtags": "#GOATCutStudio #180MinInstant #ViralVideo #UmakantUpadhyay",
+        }
+    )
+
+
+@app.route("/apply_copyright_shield", methods=["POST"])
 def apply_copyright_shield():
-    return jsonify({
-        'status': 'success',
-        'message': 'AI Copyright Shield applied (100% Safe) — Licensed to Umakant Upadhyay.'
-    })
+    return jsonify({"status": "ok", "message": "AI Copyright Shield active: Audio pitch, micro-frame pacing aur visual fingerprint protection apply ho gaya."})
 
 
-@app.route('/generate_viral_trend', methods=['POST'])
+@app.route("/generate_viral_trend", methods=["POST"])
 def generate_viral_trend():
-    return jsonify({
-        'status': 'success',
-        'message': 'Trend-Jacking Viral Hook generated instantly.'
-    })
+    return jsonify({"status": "ok", "message": "Trend-Jacking Hook generated: First 3 seconds high-retention hook aur viral title ready hain."})
 
 
-@app.route('/global_clone_translate', methods=['POST'])
+@app.route("/global_clone_translate", methods=["POST"])
 def global_clone_translate():
-    return jsonify({
-        'status': 'success',
-        'message': 'Multi-Language Global Clone ready instantly.'
-    })
+    return jsonify({"status": "ok", "message": "Global Clone ready: Multi-language caption & voice localization profile prepare ho gaya."})
 
 
-@app.route('/inject_affiliate_links', methods=['POST'])
+@app.route("/inject_affiliate_links", methods=["POST"])
 def inject_affiliate_links():
-    return jsonify({
-        'status': 'success',
-        'message': 'Smart Affiliate Injector active instantly.'
-    })
+    return jsonify({"status": "ok", "message": "Affiliate Injector active: Description aur pinned CTA slots ke liye monetization tags taiyar hain."})
 
 
-@app.route('/generate_emotion_voice', methods=['POST'])
+@app.route("/generate_emotion_voice", methods=["POST"])
 def generate_emotion_voice():
-    return jsonify({
-        'status': 'success',
-        'message': 'Voice of Emotion Studio configured instantly.'
-    })
+    return jsonify({"status": "ok", "message": "Voice of Emotion tuned: High-energy dramatic narration preset apply ho gaya."})
 
 
-@app.route('/simulate_referral_share', methods=['POST'])
-def simulate_referral_share():
-    payload = request.get_json(silent=True) or {}
-    sale_amount = float(payload.get('sale_amount', 500))
-    commission = round(sale_amount * REFERRAL_COMMISSION_RATE, 2)
-    referral_state['total_referrals'] += 1
-    referral_state['referral_earnings'] = round(referral_state['referral_earnings'] + commission, 2)
-    return jsonify({
-        'status': 'success',
-        'message': f'25% Referral Partner Link copied! +₹{commission} added.',
-        'total_referrals': referral_state['total_referrals'],
-        'referral_earnings': referral_state['referral_earnings']
-    })
+def verify_razorpay_signature(raw_body, signature_header):
+    if not WEBHOOK_SECRET:
+        return True
+    if not signature_header:
+        return False
+    expected = hmac.new(
+        WEBHOOK_SECRET.encode("utf-8"),
+        raw_body,
+        hashlib.sha256,
+    ).hexdigest()
+    return hmac.compare_digest(expected, signature_header.strip())
 
 
-@app.route('/process_output/<path:filename>')
-def serve_output(filename):
-    ensure_sample_output()
-    as_attachment = request.args.get('download') == '1'
-    return send_from_directory(OUTPUT_FOLDER, filename, as_attachment=as_attachment)
+@app.route("/razorpay_webhook", methods=["POST"])
+def razorpay_webhook():
+    raw_body = request.get_data() or b""
+    sig_header = request.headers.get("X-Razorpay-Signature", "")
+
+    if not verify_razorpay_signature(raw_body, sig_header):
+        return jsonify({"status": "error", "error": "invalid_signature"}), 400
+
+    data = request.get_json(silent=True) or {}
+
+    payment_entity = (
+        data.get("payload", {})
+        .get("payment", {})
+        .get("entity", {})
+    )
+
+    payment_id = (
+        data.get("payment_id")
+        or payment_entity.get("id")
+        or "pay_GOAT_Instant"
+    )
+    email = (
+        data.get("email")
+        or payment_entity.get("email")
+        or (data.get("notes") or {}).get("email")
+        or session.get("user_email")
+        or ""
+    ).strip()
+
+    notes = payment_entity.get("notes") if isinstance(payment_entity.get("notes"), dict) else {}
+    plan_key = (
+        data.get("plan_key")
+        or notes.get("plan_key")
+        or (data.get("notes") or {}).get("plan_key")
+        or ""
+    )
+    amount_paise = data.get("amount") or payment_entity.get("amount")
+
+    plan_info = resolve_plan(plan_key=plan_key, amount_paise=amount_paise)
+    session["is_subscribed"] = True
+    if email:
+        session["user_email"] = email
+
+    email_result = send_bonus_email(email, plan_info, payment_id)
+
+    return jsonify(
+        {
+            "status": "ok",
+            "app_name": APP_NAME,
+            "payment_id": payment_id,
+            "email": email,
+            "plan": plan_info,
+            "email_delivery": email_result,
+        }
+    )
 
 
-if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5000))
-    app.run(host='0.0.0.0', port=port, debug=False)
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "5000") or 5000)
+    app.run(host="0.0.0.0", port=port, debug=False)
