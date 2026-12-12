@@ -316,24 +316,24 @@
         <div class="horiz-3">
             <div class="plan-tile">
                 <div>
-                    <div style="font-weight:900;color:#0369a1;">Monthly Pack</div>
+                    <div style="font-weight:900;color:#0369a1;">Monthly Pack (₹199 • Reel Bundle)</div>
                     <div style="font-size:12px;color:#0c4a6e;margin-top:4px;">2 Video Limit Then Redirect to Razorpay</div>
                 </div>
-                <button type="button" onclick="selectPlan('monthly')" class="btn-sky-soft">Monthly Pack</button>
+                <button type="button" onclick="selectPlan('monthly')" class="btn-sky-soft">Monthly Pack (₹199)</button>
             </div>
             <div class="plan-tile">
                 <div>
-                    <div style="font-weight:900;color:#0369a1;">6-Month Pack</div>
+                    <div style="font-weight:900;color:#0369a1;">6-Month Pack (₹499 • Movie Pack)</div>
                     <span class="lock-chip">LOCKED WITHOUT SUBSCRIPTION</span>
                 </div>
-                <button type="button" onclick="selectPlan('six_month')" class="btn-sky-soft">6-Month Pack</button>
+                <button type="button" onclick="selectPlan('six_month')" class="btn-sky-soft">6-Month Pack (₹499)</button>
             </div>
             <div class="plan-tile">
                 <div>
-                    <div style="font-weight:900;color:#0369a1;">1-Year Pack</div>
+                    <div style="font-weight:900;color:#0369a1;">1-Year Pack (₹999 • Combo)</div>
                     <span class="lock-chip">LOCKED WITHOUT SUBSCRIPTION</span>
                 </div>
-                <button type="button" onclick="selectPlan('yearly')" class="btn-sky-soft">1-Year Pack</button>
+                <button type="button" onclick="selectPlan('yearly')" class="btn-sky-soft">1-Year Pack (₹999)</button>
             </div>
         </div>
     </section>
@@ -537,8 +537,8 @@
                 redirectToRazorpay();
                 return;
             }
-            document.getElementById("planBadge").textContent = "Plan: Monthly (2 Video Limit)";
-            alert("Monthly pack selected: 2 free videos included, then Razorpay redirect.");
+            document.getElementById("planBadge").textContent = "Plan: Monthly ₹199 (2 Video Limit)";
+            alert("Monthly pack (₹199 + Reel Bundle): 2 free videos included, then Razorpay redirect.");
             return;
         }
         if (planKey === "six_month" || planKey === "yearly") {
@@ -777,49 +777,29 @@
             }
         }
         if (line) lines.push(line);
-        const finalLines = lines.slice(0, 3);
 
-        ctx.font = "bold 64px Arial, sans-serif";
-        ctx.textAlign = "left";
-        for (let j = 0; j < finalLines.length; j++) {
-            const yPos = 230 + (j * 82);
-            ctx.lineWidth = 10;
-            ctx.strokeStyle = "#020617";
-            ctx.strokeText(finalLines[j], 64, yPos);
-            ctx.fillStyle = j === 0 ? "#ffffff" : "#7dd3fc";
-            ctx.fillText(finalLines[j], 64, yPos);
-        }
-
-        const badgeVal = typeof scoreVal !== "undefined" ? scoreVal : (document.getElementById("vidiqScoreNum")?.textContent || "0");
-        ctx.fillStyle = "#0284c7";
-        ctx.fillRect(w - 300, h - 110, 244, 54);
         ctx.fillStyle = "#ffffff";
+        ctx.font = "900 58px Arial, sans-serif";
+        lines.slice(0, 4).forEach((ln, idx) => {
+            ctx.fillText(ln, 56, 200 + idx * 78);
+        });
+
+        ctx.fillStyle = "#e0f2fe";
         ctx.font = "bold 24px Arial, sans-serif";
-        ctx.fillText("SCORE: " + badgeVal + "/100", w - 275, h - 74);
+        ctx.fillText("SCORE: " + scoreVal + "/100  •  GOAT CUT STUDIO", 56, h - 54);
     }
 
     function updateVidiqAndThumbnail() {
-        const fInp = document.getElementById("videoFile");
+        const inp = document.getElementById("vidiqHeadlineInput");
         const seoInp = document.getElementById("seoTitle");
-        const hInp = document.getElementById("vidiqHeadlineInput");
-        const scoreSpan = document.getElementById("vidiqScoreNum");
-        const badgeSpan = document.getElementById("vidiqRankBadge");
-        const adviceDiv = document.getElementById("vidiqScoreAdvice");
+        const headline = (inp && inp.value.trim()) ? inp.value.trim() : (seoInp && seoInp.value.trim()) ? seoInp.value.trim() : "";
+        const hasVideo = Boolean(videoFileInput && videoFileInput.files && videoFileInput.files.length > 0);
+        const result = getVidiqRanking(headline, hasVideo);
 
-        let activeHeadline = "";
-        if (hInp && hInp.value.trim()) {
-            activeHeadline = hInp.value.trim();
-        } else if (seoInp && seoInp.value.trim()) {
-            activeHeadline = seoInp.value.trim();
-        }
-
-        const hasVid = !!(fInp && fInp.files && fInp.files.length > 0);
-        const res = getVidiqRanking(activeHeadline, hasVid);
-
-        if (scoreSpan) scoreSpan.textContent = String(res.score);
-        if (badgeSpan) badgeSpan.textContent = res.rankLabel;
-        if (adviceDiv) adviceDiv.textContent = res.advice;
-        renderVidiqThumbnailCanvas(activeHeadline, res.score);
+        document.getElementById("vidiqScoreNum").textContent = String(result.score);
+        document.getElementById("vidiqRankBadge").textContent = result.rankLabel;
+        document.getElementById("vidiqScoreAdvice").textContent = result.advice;
+        renderVidiqThumbnailCanvas(headline, result.score);
     }
 
     function downloadVidiqThumbnailPng() {
@@ -827,55 +807,37 @@
         const canvas = document.getElementById("vidiqThumbCanvas");
         if (!canvas) return;
         const link = document.createElement("a");
-        link.download = "GOAT_Video_Thumbnail.png";
+        link.download = "GOAT_Cut_Thumbnail_1280x720.png";
         link.href = canvas.toDataURL("image/png");
-        document.body.appendChild(link);
         link.click();
-        document.body.removeChild(link);
     }
 
-    function push100LiveMessages() {
+    function renderLiveMessagesFeed() {
         const feed = document.getElementById("liveMessagesFeed");
         if (!feed) return;
-        const buyers = [
-            "Rahul (Dehradun) ne Monthly pack khareeda",
-            "Sonia ne 6 Month pack khareeda",
-            "Mohsin ne 1 Year pack khareeda"
+        const cities = ["Dehradun", "Haldwani", "Bageshwar", "Lucknow", "Jaipur", "Indore", "Patna", "Ranchi", "Noida", "Surat"];
+        const names = ["Aarav", "Priya", "Vikram", "Pooja", "Rohit", "Neha", "Amit", "Kavita", "Deepak", "Anjali"];
+        const plans = [
+            "Monthly Pack (₹199 • Reel Bundle)",
+            "6 Month Pack (₹499 • Movie Pack)",
+            "1 Year Pack (₹999 • Combo)"
         ];
-        const frag = document.createDocumentFragment();
+        const rows = [];
         for (let i = 1; i <= 102; i++) {
-            const div = document.createElement("div");
-            div.className = "alert-row";
-            const buyerLine = buyers[(i + batchCounter) % buyers.length];
-            div.textContent = "[Batch #" + batchCounter + " - Msg #" + i + "] " + buyerLine + " | Military & Virus Shield Active";
-            frag.appendChild(div);
+            const name = names[(i + batchCounter) % names.length];
+            const city = cities[(i * 3 + batchCounter) % cities.length];
+            const plan = plans[i % plans.length];
+            rows.push('<div class="alert-row">#' + i + " • " + name + " (" + city + ") unlocked " + plan + "</div>");
         }
-        feed.innerHTML = "";
-        feed.appendChild(frag);
-        document.getElementById("liveMsgCounter").textContent = "102 Live Alerts (Every 30s)";
+        feed.innerHTML = rows.join("");
+        document.getElementById("liveMsgCounter").textContent = "102 Live Alerts (Batch #" + batchCounter + " • Every 30s)";
         batchCounter += 1;
-    }
-
-    (function checkUrlPlanLock() {
-        const params = new URLSearchParams(window.location.search);
-        const p = (params.get("plan") || "").toLowerCase();
-        if (!IS_SUBSCRIBED && (p === "six_month" || p === "6m" || p === "yearly" || p === "1y")) {
-            redirectToRazorpay();
-        }
-    })();
-
-    if (rawVideoEl) {
-        rawVideoEl.addEventListener("loadeddata", updateVidiqAndThumbnail);
-    }
-    const vidiqHeadInp = document.getElementById("vidiqHeadlineInput");
-    if (vidiqHeadInp) {
-        vidiqHeadInp.addEventListener("input", updateVidiqAndThumbnail);
     }
 
     updateQuotaUI();
     updateVidiqAndThumbnail();
-    push100LiveMessages();
-    setInterval(push100LiveMessages, 30000);
+    renderLiveMessagesFeed();
+    setInterval(renderLiveMessagesFeed, 30000);
 </script>
 </body>
 </html>
