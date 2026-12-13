@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>GOAT Video Thumbnail Studio</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #060b19; color: #f8fafc; margin: 0; padding: 20px; }
+  .box { max-width: 980px; margin: 0 auto; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 20px; }
+  .row { display: grid; grid-template-columns: 1fr 1.35fr; gap: 20px; align-items: start; }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; } }
+  .score-card { background: #1e293b; border: 1px solid #38bdf8; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  .score-num { font-size: 32px; font-weight: bold; color: #38bdf8; }
+  .badge { font-size: 12px; background: #334155; padding: 3px 8px; border-radius: 999px; margin-left: 8px; }
+  label { display: block; font-size: 13px; margin: 10px 0 5px; color: #cbd5e1; }
+  input[type="text"], input[type="file"] { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #060b19; color: #fff; font-size: 14px; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  button { border: none; border-radius: 8px; padding: 11px 15px; font-size: 13px; font-weight: bold; cursor: pointer; color: #fff; }
+  .b-gen { background: #0284c7; }
+  .b-frame { background: #d97706; }
+  .b-dl { background: #10b981; }
+  canvas { width: 100%; height: auto; border: 1px solid #334155; border-radius: 10px; background: #020617; display: block; }
+  video { width: 100%; max-height: 180px; border-radius: 8px; background: #000; margin-top: 8px; display: none; border: 1px solid #334155; }
+  .status { font-size: 12px; color: #38bdf8; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h2 style="margin-top:0;color:#38bdf8;">Video Frame Thumbnail Generator + VidIQ Score + PNG Download</h2>
+  <div class="row">
+    <div>
+      <div class="score-card">
+        <div style="font-size:12px;color:#94a3b8;">VidIQ Title &amp; Hook Score</div>
+        <div class="score-num"><span id="scVal">0</span> / 100 <span id="scBadge" class="badge">Needs Work</span></div>
+        <div id="scTip" style="font-size:12px;color:#e2e8f0;margin-top:6px;">Video chunein aur headline likhein — video ke frame se thumbnail banega.</div>
+      </div>
+
+      <label for="vidInp">1. Video File Chunein (MP4 / MKV / MOV)</label>
+      <input type="file" id="vidInp" accept="video/*">
+      <video id="vidEl" controls playsinline muted preload="auto"></video>
+
+      <label for="headInp">2. Thumbnail Headline Text</label>
+      <input type="text" id="headInp" placeholder="Example: 5 Secret Tips for Viral Video 2026">
+
+      <div class="btns">
+        <button type="button" class="b-gen" onclick="runUpdate()">Generate Score &amp; Thumbnail</button>
+        <button type="button" class="b-frame" onclick="captureNextFrame()">Next Video Frame</button>
+        <button type="button" class="b-dl" onclick="runDownload()">Download Thumbnail (PNG)</button>
+      </div>
+      <div id="frameStatus" class="status">Status: Video select karein taaki uska frame thumbnail mein aaye.</div>
+    </div>
+
+    <div>
+      <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">Generated Thumbnail Preview (1280x720)</div>
+      <canvas id="c1280" width="1280" height="720"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+function calcScore(title, hasVid) {
+  var t = (title || "").trim();
+  var s = hasVid ? 35 : 15;
+  var tips = [];
+  if (t.length >= 25 && t.length <= 75) s += 25;
+  else if (t.length > 0) { s += 12; tips.push("25-75 chars rakhein"); }
+  else tips.push("Headline likhein");
+
+  var wc = t ? t.split(/\s+/).filter(Boolean).length : 0;
+  if (wc >= 4) s += 15;
+  else tips.push("Kam se kam 4 shabd likhein");
+
+  if (/[0-9]/.test(t) || /(top|best|secret|viral|proof|mistake|trick|guide|2026|tips)/i.test(t)) s += 15;
+  else tips.push("Number ya hook word jodein");
+
+  if (hasVid) s += 10;
+  if (s > 100) s = 100;
+
+  var badge = s >= 85 ? "Viral Rank A+" : s >= 65 ? "Strong Rank" : s >= 40 ? "Average Rank" : "Needs Work";
+  return { score: s, badge: badge, tip: tips.length ? "Sujhaav: " + tips.join(" | ") : "Video frame aur title ready hai!" };
+}
+
+function drawThumb(headline, score) {
+  var c = document.getElementById("c1280");
+  var ctx = c.getContext("2d");
+  var w = c.width, h = c.height;
+  var v = document.getElementById("vidEl");
+  var st = document.getElementById("frameStatus");
+
+  ctx.clearRect(0, 0, w, h);
+
+  var drewFrame = false;
+  if (v && v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0) {
+    try {
+      var vidRatio = v.videoWidth / v.videoHeight;
+      var canRatio = w / h;
+      var dw = w, dh = h, dx = 0, dy = 0;
+      if (vidRatio > canRatio) {
+        dh = h;
+        dw = h * vidRatio;
+        dx = (w - dw) / 2;
+      } else {
+        dw = w;
+        dh = w / vidRatio;
+        dy = (h - dh) / 2;
+      }
+      ctx.drawImage(v, dx, dy, dw, dh);
+      drewFrame = true;
+    } catch (e) {
+      drewFrame = false;
+    }
+  }
+
+  if (!drewFrame) {
+    var g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#0f172a");
+    g.addColorStop(1, "#1e3a8a");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  } else {
+    var ov = ctx.createLinearGradient(0, 0, w, h);
+    ov.addColorStop(0, "rgba(2, 6, 23, 0.58)");
+    ov.addColorStop(0.5, "rgba(2, 6, 23, 0.25)");
+    ov.addColorStop(1, "rgba(2, 6, 23, 0.55)");
+    ctx.fillStyle = ov;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  ctx.fillStyle = "#f59e0b";
+  ctx.fillRect(56, 56, 290, 46);
+  ctx.fillStyle = "#111827";
+  ctx.font = "bold 22px Arial, sans-serif";
+  ctx.fillText("GOAT VIDEO FRAME", 72, 87);
+
+  var words = (headline || "VIRAL MASTER VIDEO").toUpperCase().split(/\s+/).filter(Boolean);
+  var lines = [], cur = "";
+  for (var i = 0; i < words.length; i++) {
+    var test = cur ? cur + " " + words[i] : words[i];
+    if (test.length <= 22) cur = test;
+    else { if (cur) lines.push(cur); cur = words[i]; }
+  }
+  if (cur) lines.push(cur);
+  lines = lines.slice(0, 3);
+
+  ctx.font = "bold 64px Arial, sans-serif";
+  ctx.textAlign = "left";
+  for (var j = 0; j < lines.length; j++) {
+    var y = 230 + j * 82;
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = "#020617";
+    ctx.strokeText(lines[j], 64, y);
+    ctx.fillStyle = j === 0 ? "#ffffff" : "#38bdf8";
+    ctx.fillText(lines[j], 64, y);
+  }
+
+  ctx.fillStyle = "#10b981";
+  ctx.fillRect(w - 300, h - 110, 244, 54);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 24px Arial, sans-serif";
+  ctx.fillText("SCORE: " + score + "/100", w - 275, h - 74);
+
+  if (st) {
+    if (drewFrame) {
+      st.textContent = "Status: Video frame (" + (v.currentTime || 0).toFixed(1) + "s) se 1280x720 thumbnail ban gaya hai!";
+    } else {
+      st.textContent = "Status: Abhi koi video frame load nahi hua.";
+    }
+  }
+}
+
+function runUpdate() {
+  var fInp = document.getElementById("vidInp");
+  var hInp = document.getElementById("headInp");
+  var hasVid = !!(fInp && fInp.files && fInp.files.length > 0);
+  var res = calcScore(hInp.value, hasVid);
+  document.getElementById("scVal").textContent = String(res.score);
+  document.getElementById("scBadge").textContent = res.badge;
+  document.getElementById("scTip").textContent = res.tip;
+  drawThumb(hInp.value, res.score);
+}
+
+function captureNextFrame() {
+  var v = document.getElementById("vidEl");
+  var st = document.getElementById("frameStatus");
+  if (!v || !v.src || !v.duration || isNaN(v.duration)) {
+    if (st) st.textContent = "Status: Pehle ek video file chunein.";
+    return;
+  }
+  var nextTime = (v.currentTime || 0) + 2.5;
+  if (nextTime >= v.duration - 0.3) nextTime = Math.min(1.0, v.duration / 2);
+  if (st) st.textContent = "Status: Frame " + nextTime.toFixed(1) + "s par seek ho raha hai...";
+  v.currentTime = nextTime;
+}
+
+function runDownload() {
+  var c = document.getElementById("c1280");
+  var a = document.createElement("a");
+  a.download = "GOAT_Video_Thumbnail.png";
+  a.href = c.toDataURL("image/png");
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+document.getElementById("headInp").addEventListener("input", runUpdate);
+
+var vidEl = document.getElementById("vidEl");
+vidEl.addEventListener("loadedmetadata", function () {
+  vidEl.style.display = "block";
+  var targetSec = (vidEl.duration && vidEl.duration > 1.5) ? 1.0 : 0;
+  vidEl.currentTime = targetSec;
+});
+vidEl.addEventListener("seeked", function () {
+  runUpdate();
+});
+vidEl.addEventListener("loadeddata", function () {
+  runUpdate();
+});
+
+document.getElementById("vidInp").addEventListener("change", function () {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  vidEl.src = URL.createObjectURL(f);
+  vidEl.load();
+  var hInp = document.getElementById("headInp");
+  if (!hInp.value.trim()) {
+    hInp.value = f.name.replace(/\.[^/.]+$/, "").replace(/[_\-]+/g, " ").trim();
+  }
+  document.getElementById("frameStatus").textContent = "Status: Video load ho raha hai, frame capture hoga...";
+});
+
+runUpdate();
+</script>
+</body>
+</html>

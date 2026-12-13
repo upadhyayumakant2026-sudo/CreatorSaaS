@@ -1,239 +1,955 @@
 <!DOCTYPE html>
-<html lang="hi" class="dark">
+<html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CreatorSaaS - Super Grand GOAT Autonomous Studio</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>GOAT Cut Studio - Instant 180-Min Studio</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        @keyframes pulse-glow {
-            0%, 100% { box-shadow: 0 0 25px rgba(245, 158, 11, 0.4); }
-            50% { box-shadow: 0 0 50px rgba(239, 68, 68, 0.7); }
-        .goat-glow { animation: pulse-glow 3s infinite; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            background:
+                radial-gradient(circle at 8% 12%, rgba(236, 72, 153, 0.36), transparent 34%),
+                radial-gradient(circle at 92% 14%, rgba(14, 165, 233, 0.38), transparent 36%),
+                radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.32), transparent 38%),
+                radial-gradient(circle at 15% 88%, rgba(16, 185, 129, 0.30), transparent 36%),
+                linear-gradient(135deg, #090d1f 0%, #16133b 50%, #0b192c 100%);
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            min-height: 100vh;
+            padding: 16px 14px 64px;
+            overflow-x: hidden;
+        }
+        .studio-wrap {
+            max-width: 1360px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .rainbow-card {
+            position: relative;
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(26, 20, 64, 0.92));
+            border-radius: 22px;
+            padding: 18px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            box-shadow: 0 16px 36px rgba(2, 6, 23, 0.72);
+        }
+        .rainbow-card::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 23px;
+            padding: 2px;
+            background: linear-gradient(90deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #32ade6, #af52de, #ff2d55);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .hero-rainbow {
+            background: linear-gradient(120deg, #ff2d55 0%, #ff9500 24%, #eab308 46%, #10b981 68%, #0284c7 85%, #8b5cf6 100%);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 18px 44px rgba(236, 72, 153, 0.35);
+            border: 2px solid rgba(255, 255, 255, 0.55);
+        }
+        .hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .hero-title {
+            font-size: clamp(20px, 4vw, 29px);
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        }
+        .glow-pill {
+            background: rgba(15, 23, 42, 0.65);
+            color: #fde047;
+            border: 1.5px solid #fbbf24;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .horiz-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+        .horiz-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+        .horiz-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+        .horiz-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+
+        .hero-chip {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            border-radius: 14px;
+            padding: 11px 13px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+        }
+        .card-title {
+            font-size: clamp(16px, 3vw, 20px);
+            font-weight: 900;
+            background: linear-gradient(90deg, #ff7eb3, #ffd166, #06d6a0, #38bdf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tile-cyan { background: linear-gradient(135deg, rgba(6, 182, 212, 0.42), rgba(59, 130, 246, 0.24)); border: 1.5px solid #22d3ee; border-radius: 16px; padding: 14px; }
+        .tile-purple { background: linear-gradient(135deg, rgba(168, 85, 247, 0.44), rgba(236, 72, 153, 0.24)); border: 1.5px solid #e879f9; border-radius: 16px; padding: 14px; }
+        .tile-gold { background: linear-gradient(135deg, rgba(245, 158, 11, 0.44), rgba(249, 115, 22, 0.25)); border: 1.5px solid #facc15; border-radius: 16px; padding: 14px; }
+        .tile-label { font-size: 12px; color: #e2e8f0; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tile-num { font-size: 20px; font-weight: 900; color: #ffffff; }
+        .price-tag { font-size: 18px; font-weight: 900; color: #34d399; margin-top: 6px; display: block; }
+        .bonus-tag { font-size: 13.5px; font-weight: 900; color: #fde047; margin-top: 4px; display: block; }
+        .drive-mini { font-size: 11px; color: #93c5fd; word-break: break-all; margin-top: 4px; display: block; }
+
+        .btn-rainbow {
+            background: linear-gradient(90deg, #ff2d55, #ff9500, #10b981, #0ea5e9, #9333ea);
+            color: #ffffff; border: none; border-radius: 14px; padding: 13px 16px;
+            font-weight: 900; font-size: 13.5px; cursor: pointer; text-decoration: none;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            min-height: 46px;
+        }
+        .btn-gold {
+            background: linear-gradient(90deg, #f59e0b, #ea580c, #db2777);
+            color: #ffffff; border: none; border-radius: 14px; padding: 12px 16px;
+            font-weight: 900; font-size: 13.5px; cursor: pointer; text-decoration: none;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            min-height: 46px;
+        }
+        .btn-neon {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 27, 75, 0.92));
+            color: #7dd3fc; border: 1.5px solid #38bdf8; border-radius: 14px; padding: 12px 14px;
+            font-weight: 800; font-size: 13px; cursor: pointer; text-decoration: none;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            min-height: 46px;
+        }
+
+        .brahma-1 { background: linear-gradient(135deg, #06b6d4, #2563eb); color: #fff; border: 1.5px solid #67e8f9; }
+        .brahma-2 { background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; border: 1.5px solid #f5d0fe; }
+        .brahma-3 { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: 1.5px solid #6ee7b7; }
+        .brahma-4 { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border: 1.5px solid #fde047; }
+        .brahma-5 { background: linear-gradient(135deg, #f43f5e, #be123c); color: #fff; border: 1.5px solid #fda4af; }
+        .brahma-btn { border-radius: 14px; padding: 13px; font-weight: 900; font-size: 13px; cursor: pointer; min-height: 48px; }
+
+        .input-block { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+        .input-block label { font-size: 13px; font-weight: 800; color: #fde047; }
+        .input-block input, .input-block textarea {
+            width: 100%; background: rgba(7, 11, 28, 0.92); border: 1.5px solid #a855f7;
+            border-radius: 12px; padding: 11px 14px; font-size: 15px; color: #ffffff; font-weight: 600;
+        }
+
+        .instant-meter {
+            background: rgba(2, 6, 23, 0.85);
+            border: 1.5px solid #34d399;
+            border-radius: 999px;
+            height: 12px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .instant-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #10b981, #38bdf8, #f59e0b, #ec4899);
+            transition: width 0.18s ease;
+        }
+
+        video { width: 100%; max-height: 250px; background: #020617; border-radius: 14px; border: 2px solid #22d3ee; }
+        canvas#vidiqThumbCanvas { width: 100%; height: auto; max-width: 100%; background: #020617; border-radius: 14px; border: 2px solid #f472b6; display: block; }
+
+        .alert-stream {
+            max-height: 210px; overflow-y: auto; background: rgba(6, 10, 26, 0.90);
+            border: 1.5px solid #f59e0b; border-radius: 14px; padding: 12px;
+            display: flex; flex-direction: column; gap: 8px; font-size: 13px;
+        }
+        .alert-row {
+            background: linear-gradient(90deg, rgba(236, 72, 153, 0.24), rgba(14, 165, 233, 0.24));
+            border-left: 4px solid #fde047; padding: 9px 12px; border-radius: 10px; font-weight: 700;
+        }
+        .status-box {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.30), rgba(168, 85, 247, 0.30));
+            border: 1.5px solid #34d399; color: #a7f3d0; border-radius: 14px;
+            padding: 12px 15px; font-size: 13.5px; font-weight: 800; margin-top: 12px;
+        }
+        .limit-alert-box {
+            background: rgba(220, 38, 38, 0.28); border: 1.5px solid #f87171; color: #fecaca;
+            border-radius: 14px; padding: 12px 15px; font-size: 14px; font-weight: 900; margin-top: 12px;
+        }
+        .lock-chip {
+            display: inline-block; background: rgba(239, 68, 68, 0.30); color: #fecaca;
+            border: 1px solid #f87171; padding: 3px 9px; border-radius: 8px; font-size: 11px; font-weight: 900; margin-top: 5px;
+        }
+
+        .plan-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.84);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 9999;
+        }
+        .plan-modal-box {
+            width: 100%;
+            max-width: 560px;
+            background: linear-gradient(145deg, #0f172a, #1e1b4b);
+            border: 2px solid #fbbf24;
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+        }
+        .plan-choice-btn {
+            width: 100%;
+            text-align: left;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1.5px solid #38bdf8;
+            border-radius: 14px;
+            padding: 12px 14px;
+            color: #ffffff;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .plan-choice-btn.active {
+            border-color: #fde047;
+            background: linear-gradient(90deg, rgba(124, 58, 237, 0.45), rgba(236, 72, 153, 0.35));
+        }
+        .summary-box {
+            background: rgba(2, 6, 23, 0.78);
+            border: 1.5px solid #34d399;
+            border-radius: 14px;
+            padding: 14px;
+            margin: 12px 0 16px;
+            font-size: 13.5px;
+            line-height: 1.55;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 12px 10px 56px; }
+            .rainbow-card, .hero-rainbow { padding: 15px; border-radius: 18px; }
+            .btn-rainbow, .btn-gold, .btn-neon { width: 100%; }
+        }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-amber-500 selection:text-black">
+<body>
+<div class="studio-wrap">
 
-    <!-- Grand Header -->
-    <header class="border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-xl sticky top-0 z-50 px-6 py-4 flex justify-between items-center shadow-2xl">
-        <div class="flex items-center space-x-3">
-            <div class="bg-gradient-to-tr from-amber-500 via-orange-600 to-red-600 p-3 rounded-2xl text-white font-black text-2xl shadow-lg goat-glow">🐐 GOAT</div>
-            <div>
-                <h1 class="font-extrabold text-xl text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-200 to-amber-400">CreatorSaaS GOAT Engine</h1>
-                <p class="text-xs text-amber-500/90 font-semibold tracking-wider">SUPREME AUTONOMOUS PUBLISHING STUDIO 2026</p>
+    <section class="hero-rainbow">
+        <div class="hero-top">
+            <div class="hero-title">🌈🐐 GOAT Cut Studio</div>
+            <span class="glow-pill">⚡ Chutki Instant 180-Min Engine • Laptop • Android • iOS</span>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" onclick="openUpgradeModal('monthly', true)" class="btn-gold">⚡ Razorpay Plans &amp; Amount</button>
+                <a href="/" class="btn-neon" style="background:rgba(15,23,42,0.65);color:#fff;border-color:#fff;">🏠 Home</a>
             </div>
         </div>
-        <div class="flex items-center space-x-4">
-            <div class="bg-slate-900/90 px-4 py-2 rounded-xl text-sm border border-slate-800 shadow-inner flex items-center space-x-2">
-                <i class="fa-solid fa-wallet text-emerald-400"></i>
-                <span class="text-slate-400">Earnings:</span>
-                <span id="refEarnings" class="font-bold text-emerald-400 text-base">₹0</span>
+        <div class="horiz-4">
+            <div class="hero-chip">💰 Referral Earnings (25%): <span id="refEarnings">₹0</span></div>
+            <div class="hero-chip">🎁 1M=Reel | 6M=Movie | 1Y=Combo</div>
+            <div class="hero-chip">⚡ Speed Mode: Up to 180 Min Instant</div>
+            <div class="hero-chip">📜 License: Umakant Upadhyay</div>
+        </div>
+    </section>
+
+    <section class="rainbow-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-crown"></i> GOAT Cut Studio Packs + Drive Bonuses + Email Receipt</div>
+            <span class="glow-pill" id="quotaStatusBadge">Free Quota: 0 / 2 Videos Used</span>
+        </div>
+        <div class="horiz-3">
+            <div class="tile-cyan" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                <div>
+                    <div style="font-weight:900;color:#67e8f9;font-size:17px;">1 Month Pack</div>
+                    <span class="price-tag">Amount: ₹199</span>
+                    <span class="bonus-tag">🎁 Bonus: Reel Bundle</span>
+                    <span class="drive-mini">https://drive.google.com/drive/folders/1CPoeTouLZ23a36DZfrhhexnjxCbnQ5uz?usp=drive_link</span>
+                </div>
+                <button type="button" onclick="openUpgradeModal('monthly', false)" class="btn-neon">1 Month (₹199) + Reel Bundle</button>
             </div>
-            <a href="https://razorpay.me/@umakantupadhyay7758" target="_blank" class="bg-gradient-to-r from-amber-500 to-red-600 hover:from-amber-400 hover:to-red-500 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg transition transform hover:scale-105">
-                ⚡ Upgrade Pro / VIP
+            <div class="tile-purple" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                <div>
+                    <div style="font-weight:900;color:#f5d0fe;font-size:17px;">6 Month Pack</div>
+                    <span class="price-tag">Amount: ₹499</span>
+                    <span class="bonus-tag">🎁 Bonus: Movie Pack</span>
+                    <span class="drive-mini">https://drive.google.com/drive/folders/13dVUpiNGf60A9ipYUCZ1Bi4TMQPGxeVO?usp=drive_link</span>
+                    <span class="lock-chip">🔒 LOCKED WITHOUT SUBSCRIPTION</span>
+                </div>
+                <button type="button" onclick="openUpgradeModal('six_month', false)" class="btn-gold">6 Month (₹499) + Movie Pack</button>
+            </div>
+            <div class="tile-gold" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                <div>
+                    <div style="font-weight:900;color:#fde047;font-size:17px;">1 Year Pack</div>
+                    <span class="price-tag">Amount: ₹999</span>
+                    <span class="bonus-tag">🎁 Bonus: Combo</span>
+                    <span class="drive-mini">https://drive.google.com/drive/folders/1OIAoHjbuzOpQnMErdVkezn4XHSIBkQGK?usp=drive_link</span>
+                    <span class="lock-chip">🔒 LOCKED WITHOUT SUBSCRIPTION</span>
+                </div>
+                <button type="button" onclick="openUpgradeModal('yearly', false)" class="btn-rainbow">1 Year (₹999) + Combo</button>
+            </div>
+        </div>
+        <div id="limitBanner" class="limit-alert-box" style="display:none;"></div>
+    </section>
+
+    <section class="rainbow-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-bolt"></i> Instant 180-Min Video Editor &amp; GOAT Cut Studio</div>
+            <span class="glow-pill">2 Free Videos • 3rd Video -&gt; Subscription &amp; Amount</span>
+        </div>
+
+        <div class="horiz-2" style="margin-bottom:10px;">
+            <div class="input-block">
+                <label for="videoDurationMin">Video Length (1 to 180 Minutes — Instant Cut):</label>
+                <input type="number" id="videoDurationMin" name="duration_minutes" min="1" max="180" value="180">
+            </div>
+            <div class="input-block">
+                <label for="videoTitleHint">Video Name / Topic (Optional for 180-Min Instant Edit):</label>
+                <input type="text" id="videoTitleHint" name="video_name" placeholder="Example: 3 Hour Podcast or Full Movie Cut">
+            </div>
+        </div>
+
+        <form id="uploadForm" class="horiz-3" style="margin-bottom:14px;">
+            <button type="button" id="chooseVideoBtn" onclick="handleChooseVideoClick(event)" class="btn-neon">
+                <i class="fa-solid fa-folder-open"></i> Choose Video (<span id="fileNameDisplay">No video selected</span>)
+            </button>
+            <input type="file" id="videoFile" name="video_file" accept="video/*" style="display:none;">
+            <button type="submit" id="instantRunBtn" class="btn-rainbow">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> CHUTKI INSTANT EDIT (UP TO 180 MIN)
+            </button>
+        </form>
+
+        <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:#34d399;">
+                <span id="instantSpeedLabel">Instant Engine Ready — 0.2s Chutki Mode Active</span>
+                <span id="instantSpeedTime">0.00s</span>
+            </div>
+            <div class="instant-meter">
+                <div id="instantProgressBar" class="instant-fill"></div>
+            </div>
+        </div>
+
+        <div class="horiz-2">
+            <div class="input-block">
+                <label>Raw Input Feed (Raw Views: <span id="rawViewsCount">100000</span>)</label>
+                <video id="rawInputVideo" controls playsinline></video>
+            </div>
+            <div class="input-block">
+                <label>GOAT Cut Mastered Output (Edited Views: <span id="editedViewsCount">0</span>)</label>
+                <video id="outputVideo" controls playsinline></video>
+                <div id="outputPlaceholder" style="font-size:12px;font-weight:800;color:#34d399;margin-top:4px;">Ready for chutki-instant master execution...</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="rainbow-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-rocket"></i> VidIQ AI SEO, Tags, Hashtags &amp; Export</div>
+        </div>
+        <div class="horiz-2">
+            <div class="input-block">
+                <label for="seoTitle">Viral Optimized Title (98/100 Score):</label>
+                <input type="text" id="seoTitle" readonly placeholder="Viral Optimized Title (98/100 Score)">
+            </div>
+            <div class="input-block">
+                <label for="editedVideoLink">Edited Video Link</label>
+                <input type="text" id="editedVideoLink" readonly value="/process_output/GOAT_Cut_Mastered_Sample.mp4">
+            </div>
+        </div>
+        <div class="horiz-2">
+            <div class="input-block">
+                <label for="seoTags">Tags</label>
+                <input type="text" id="seoTags" readonly placeholder="viral video, 180 min video, goat cut studio, instant edit">
+            </div>
+            <div class="input-block">
+                <label for="seoHashtags">Hashtags</label>
+                <input type="text" id="seoHashtags" readonly placeholder="#GOATCutStudio #180MinInstant #ViralVideo #UmakantUpadhyay">
+            </div>
+        </div>
+        <div class="input-block">
+            <label for="seoDesc">Viral Description &amp; Monetization Tags:</label>
+            <textarea id="seoDesc" rows="2" readonly placeholder="Viral Description & Monetization Tags"></textarea>
+        </div>
+        <div class="horiz-2">
+            <a id="downloadEditedBtn" href="/process_output/GOAT_Cut_Mastered_Sample.mp4?download=1" download class="btn-gold">
+                <i class="fa-solid fa-download"></i> Download Edited Video
             </a>
+            <button type="button" onclick="copyEditedVideoLink()" class="btn-neon">
+                <i class="fa-solid fa-copy"></i> Copy Edited Video Link
+            </button>
         </div>
-    </header>
+    </section>
 
-    <!-- Grand Main Container: Split Studio Layout -->
-    <main class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        <!-- Left & Center Column: Dual Video Preview & Autonomous Upload (7 Cols) -->
-        <div class="lg:col-span-7 space-y-6">
-            
-            <!-- Upload & Studio Panel -->
-            <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800/80 rounded-3xl p-6 shadow-2xl relative overflow-hidden">
-                <div class="absolute -right-10 -top-10 w-40 h-40 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-                
-                <h2 class="text-xl font-bold mb-4 flex items-center gap-3 text-white">
-                    <span class="p-2 bg-amber-500/20 text-amber-400 rounded-xl"><i class="fa-solid fa-clapperboard"></i></span> 
-                    Raw Video & Autonomous Studio
-                </h2>
-                
-                <form id="uploadForm" class="space-y-4">
-                    <div class="border-2 border-dashed border-slate-700/80 rounded-2xl p-8 text-center hover:border-amber-500 transition-all cursor-pointer bg-slate-950/60 group hover:bg-slate-900/50" onclick="document.getElementById('videoFile').click()">
-                        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-amber-500/20 to-red-500/20 flex items-center justify-center group-hover:scale-110 transition duration-300">
-                            <i class="fa-solid fa-cloud-arrow-up text-3xl text-amber-400"></i>
-                        </div>
-                        <p class="text-sm font-bold text-slate-200">Drag & Drop raw master video or Click to Browse</p>
-                        <p class="text-xs text-slate-400 mt-1">Supports MP4, MKV, MOV (Commercial Monetization Grade)</p>
-                        <input type="file" id="videoFile" name="video_file" class="hidden" accept="video/*">
-                    </div>
-                    <div id="fileNameDisplay" class="text-sm text-amber-400 font-semibold px-2"></div>
-                    
-                    <button type="submit" class="w-full bg-gradient-to-r from-amber-500 via-orange-600 to-red-600 hover:opacity-95 text-white font-black py-4 rounded-2xl shadow-xl shadow-amber-600/20 transition-all text-base tracking-wide flex items-center justify-center space-x-2">
-                        <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
-                        <span>RUN GOAT SUPREME PROCESSING & 5 BRAHMASHTRAS</span>
-                    </button>
-                </form>
+    <section class="rainbow-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-bolt"></i> The 5 Brahmastra AI Weapons</div>
+        </div>
+        <div class="horiz-5">
+            <button type="button" onclick="runBrahma('/apply_copyright_shield')" class="brahma-btn brahma-1">🛡️ AI Copyright Shield</button>
+            <button type="button" onclick="runBrahma('/generate_viral_trend')" class="brahma-btn brahma-2">📈 Trend-Jacking Hook</button>
+            <button type="button" onclick="runBrahma('/global_clone_translate')" class="brahma-btn brahma-3">🌍 Global Clone</button>
+            <button type="button" onclick="runBrahma('/inject_affiliate_links')" class="brahma-btn brahma-4">💰 Affiliate Injector</button>
+            <button type="button" onclick="runBrahma('/generate_emotion_voice')" class="brahma-btn brahma-5">🎙️ Voice of Emotion</button>
+        </div>
+        <div id="brahmaStatus" class="status-box" style="display:none;"></div>
+    </section>
 
-                <!-- Dual Screen Live Video Preview -->
-                <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3">
-                        <span class="text-xs font-bold text-slate-400 mb-2 block flex items-center gap-1">
-                            <i class="fa-solid fa-video text-slate-500"></i> Raw Input Feed
-                        </span>
-                        <video id="rawInputVideo" controls class="w-full h-44 bg-black rounded-xl object-cover border border-slate-800"></video>
-                    </div>
-                    <div class="bg-slate-950 border border-amber-500/40 rounded-2xl p-3 shadow-lg shadow-amber-500/10">
-                        <span class="text-xs font-bold text-amber-400 mb-2 block flex items-center gap-1">
-                            <i class="fa-solid fa-star text-amber-400"></i> GOAT Mastered Output Studio
-                        </span>
-                        <video id="outputVideo" controls class="w-full h-44 bg-black rounded-xl object-cover border border-amber-500/50 hidden"></video>
-                        <div id="outputPlaceholder" class="w-full h-44 bg-slate-900/60 rounded-xl border border-slate-800 flex flex-col items-center justify-center text-slate-500 text-xs">
-                            <i class="fa-solid fa-film text-2xl mb-1 text-slate-600"></i>
-                            Waiting for master execution...
-                        </div>
-                    </div>
+    <section id="vidiqRankingThumbSuite" class="rainbow-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-wand-sparkles"></i> VidIQ Title Score, Video Frame Thumbnail &amp; PNG Download</div>
+        </div>
+        <div class="horiz-2">
+            <div>
+                <div class="tile-purple" style="margin-bottom:12px;">
+                    <div style="font-size:18px;font-weight:900;">Title Score: <strong id="vidiqScoreNum" style="color:#fde047;font-size:26px;">0</strong> / 100 <span class="glow-pill" id="vidiqRankBadge">Needs Work</span></div>
+                    <div id="vidiqScoreAdvice" style="font-size:12px;color:#f1f5f9;margin-top:6px;">Headline likhein ya video chunein — score aur thumbnail banega.</div>
+                </div>
+                <div class="input-block">
+                    <label for="vidiqHeadlineInput">Thumbnail Headline Text</label>
+                    <input type="text" id="vidiqHeadlineInput" placeholder="Example: 180 Min Master Cut Viral Secret 2026">
+                </div>
+                <div class="horiz-3">
+                    <button type="button" onclick="updateVidiqAndThumbnail()" class="btn-neon">Generate Thumbnail</button>
+                    <button type="button" onclick="captureNextVideoFrame()" class="btn-gold">Next Frame</button>
+                    <button type="button" onclick="downloadVidiqThumbnailPng()" class="btn-rainbow">Download PNG</button>
                 </div>
             </div>
-
-            <!-- VidIQ AI SEO & Thumbnail Suite -->
-            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl">
-                <h2 class="text-xl font-bold mb-4 flex items-center gap-3 text-white">
-                    <span class="p-2 bg-emerald-500/20 text-emerald-400 rounded-xl"><i class="fa-solid fa-chart-line"></i></span> 
-                    VidIQ AI SEO & Thumbnail Generator
-                </h2>
-                <div class="space-y-4">
-                    <div>
-                        <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Viral Optimized Title (98/100 Score):</label>
-                        <input type="text" id="seoTitle" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-200 focus:outline-none font-medium mt-1">
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Viral Description & Monetization Tags:</label>
-                        <textarea id="seoDesc" rows="3" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-200 focus:outline-none font-medium mt-1 resize-none"></textarea>
-                    </div>
-                </div>
+            <div class="input-block">
+                <label>Thumbnail Preview (1280x720)</label>
+                <canvas id="vidiqThumbCanvas" width="1280" height="720"></canvas>
             </div>
         </div>
+    </section>
 
-        <!-- Right Column: 5 Brahmastra Tools & Quick Share (5 Cols) -->
-        <div class="lg:col-span-5 space-y-6">
-            
-            <!-- 5 Brahmashtras Suite -->
-            <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800/80 rounded-3xl p-6 shadow-2xl">
-                <h2 class="text-xl font-bold mb-4 flex items-center gap-3 text-white">
-                    <span class="p-2 bg-amber-500/20 text-amber-400 rounded-xl"><i class="fa-solid fa-bolt"></i></span> 
-                    The 5 Brahmastra Tools
-                </h2>
-                
-                <div class="space-y-3">
-                    <button onclick="runBrahma('/apply_copyright_shield')" class="w-full bg-slate-800/70 hover:bg-slate-800 p-3.5 rounded-2xl text-left text-sm font-semibold border border-slate-700/80 transition-all flex items-center justify-between group hover:border-amber-500/50">
-                        <span class="flex items-center gap-3"><span class="text-lg">🛡️</span> AI Copyright Shield (100% Safe)</span> 
-                        <i class="fa-solid fa-chevron-right text-xs text-slate-500 group-hover:translate-x-1 transition"></i>
-                    </button>
-                    <button onclick="runBrahma('/generate_viral_trend')" class="w-full bg-slate-800/70 hover:bg-slate-800 p-3.5 rounded-2xl text-left text-sm font-semibold border border-slate-700/80 transition-all flex items-center justify-between group hover:border-amber-500/50">
-                        <span class="flex items-center gap-3"><span class="text-lg">📈</span> Trend-Jacking Viral Hook</span> 
-                        <i class="fa-solid fa-chevron-right text-xs text-slate-500 group-hover:translate-x-1 transition"></i>
-                    </button>
-                    <button onclick="runBrahma('/global_clone_translate')" class="w-full bg-slate-800/70 hover:bg-slate-800 p-3.5 rounded-2xl text-left text-sm font-semibold border border-slate-700/80 transition-all flex items-center justify-between group hover:border-amber-500/50">
-                        <span class="flex items-center gap-3"><span class="text-lg">🌍</span> Multi-Language Global Clone</span> 
-                        <i class="fa-solid fa-chevron-right text-xs text-slate-500 group-hover:translate-x-1 transition"></i>
-                    </button>
-                    <button onclick="runBrahma('/inject_affiliate_links')" class="w-full bg-slate-800/70 hover:bg-slate-800 p-3.5 rounded-2xl text-left text-sm font-semibold border border-slate-700/80 transition-all flex items-center justify-between group hover:border-amber-500/50">
-                        <span class="flex items-center gap-3"><span class="text-lg">💰</span> Smart Affiliate Injector</span> 
-                        <i class="fa-solid fa-chevron-right text-xs text-slate-500 group-hover:translate-x-1 transition"></i>
-                    </button>
-                    <button onclick="runBrahma('/generate_emotion_voice')" class="w-full bg-slate-800/70 hover:bg-slate-800 p-3.5 rounded-2xl text-left text-sm font-semibold border border-slate-700/80 transition-all flex items-center justify-between group hover:border-amber-500/50">
-                        <span class="flex items-center gap-3"><span class="text-lg">🎙️</span> Voice of Emotion Studio</span> 
-                        <i class="fa-solid fa-chevron-right text-xs text-slate-500 group-hover:translate-x-1 transition"></i>
-                    </button>
-                </div>
-                
-                <div id="brahmaStatus" class="mt-4 p-4 bg-slate-950 rounded-2xl text-xs text-amber-300 font-medium border border-amber-500/30 shadow-inner hidden"></div>
-            </div>
-
-            <!-- Native Quick Publish & Social Share -->
-            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl">
-                <h2 class="text-xl font-bold mb-4 flex items-center gap-3 text-white">
-                    <span class="p-2 bg-indigo-500/20 text-indigo-400 rounded-xl"><i class="fa-solid fa-share-nodes"></i></span> 
-                    One-Tap Native Publisher
-                </h2>
-                <div class="grid grid-cols-2 gap-3 mb-4">
-                    <a href="https://studio.youtube.com" target="_blank" class="bg-red-600/10 hover:bg-red-600/20 text-red-400 border border-red-500/30 p-3.5 rounded-2xl text-center text-sm font-bold transition flex items-center justify-center gap-2">
-                        <i class="fa-brands fa-youtube text-lg"></i> YouTube Studio
-                    </a>
-                    <a href="https://facebook.com" target="_blank" class="bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 border border-blue-500/30 p-3.5 rounded-2xl text-center text-sm font-bold transition flex items-center justify-center gap-2">
-                        <i class="fa-brands fa-facebook text-lg"></i> Facebook Page
-                    </a>
-                </div>
-                <button onclick="shareReferral()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold py-3.5 rounded-2xl text-sm shadow-lg transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-link"></i> Copy Referral Partner Link (+₹125)
-                </button>
-            </div>
+    <section class="rainbow-card">
+        <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-bell"></i> Live Buyers &amp; 100+ Messages (Every 30s)</div>
+            <span class="glow-pill" id="liveMsgCounter">102 Live Alerts (Every 30s)</span>
         </div>
-    </main>
+        <div class="horiz-3" style="margin-bottom:12px;">
+            <div class="tile-cyan"><span class="tile-label">Rahul (Dehradun)</span><span class="tile-num">1M + Reel Bundle</span></div>
+            <div class="tile-purple"><span class="tile-label">Sonia</span><span class="tile-num">6M + Movie Pack</span></div>
+            <div class="tile-gold"><span class="tile-label">Mohsin</span><span class="tile-num">1Y + Combo</span></div>
+        </div>
+        <div id="liveMessagesFeed" class="alert-stream"></div>
+    </section>
 
-    <!-- Super Grand JavaScript Interactivity -->
-    <script>
-        const fileInput = document.getElementById('videoFile');
-        const rawInputVideo = document.getElementById('rawInputVideo');
-        
-        fileInput.addEventListener('change', (e) => {
-            if(fileInput.files.length > 0) {
-                const file = fileInput.files[0];
-                document.getElementById('fileNameDisplay').innerText = "Selected Master File: " + file.name;
-                const fileURL = URL.createObjectURL(file);
-                rawInputVideo.src = fileURL;
-            }
+</div>
+
+<!-- Subscription, Description & Amount Modal before Razorpay -->
+<div id="upgradePlanModal" class="plan-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="plan-modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+            <div id="modalTopNotice" style="font-size:18px;font-weight:900;color:#fde047;">GOAT Cut Studio Subscription</div>
+            <button type="button" onclick="closeUpgradeModal()" style="background:transparent;border:1px solid #94a3b8;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;">✕</button>
+        </div>
+        <p style="font-size:13px;color:#cbd5e1;margin-bottom:12px;">
+            अपना सब्सक्रिप्शन प्लान चुनें—नीचे प्लान, विवरण (Description), बोनस और राशि (Amount) दिखेगी, उसके बाद Razorpay खुलेगा:
+        </p>
+
+        <button type="button" id="choice-monthly" class="plan-choice-btn active" onclick="selectModalPlan('monthly')">
+            <div style="display:flex;justify-content:space-between;font-weight:900;">
+                <span>1 Month Pack (Subscription)</span>
+                <span style="color:#34d399;">₹199</span>
+            </div>
+            <div style="font-size:12px;color:#fde047;margin-top:3px;">Bonus: Reel Bundle</div>
+        </button>
+
+        <button type="button" id="choice-six_month" class="plan-choice-btn" onclick="selectModalPlan('six_month')">
+            <div style="display:flex;justify-content:space-between;font-weight:900;">
+                <span>6 Month Pack (Subscription)</span>
+                <span style="color:#34d399;">₹499</span>
+            </div>
+            <div style="font-size:12px;color:#fde047;margin-top:3px;">Bonus: Movie Pack</div>
+        </button>
+
+        <button type="button" id="choice-yearly" class="plan-choice-btn" onclick="selectModalPlan('yearly')">
+            <div style="display:flex;justify-content:space-between;font-weight:900;">
+                <span>1 Year Pack (Subscription)</span>
+                <span style="color:#34d399;">₹999</span>
+            </div>
+            <div style="font-size:12px;color:#fde047;margin-top:3px;">Bonus: Combo</div>
+        </button>
+
+        <div id="selectedPlanSummary" class="summary-box"></div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a id="modalRazorpayProceedBtn" href="https://razorpay.me/@umakantupadhyay7758" target="_blank" rel="noopener" class="btn-rainbow" style="flex:1;">
+                <i class="fa-solid fa-bolt"></i> Proceed to Razorpay
+            </a>
+            <button type="button" onclick="closeUpgradeModal()" class="btn-neon">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const RAZORPAY_URL = "https://razorpay.me/@umakantupadhyay7758";
+    const FREE_VIDEO_LIMIT = 2;
+    const MAX_SUPPORTED_MINUTES = 180;
+    const LIMIT_MESSAGE = "Your free limit khatma ho gai please subscribe";
+    const IS_SUBSCRIBED = {{ 'true' if is_subscribed else 'false' }};
+    const SERVER_EDITED_COUNT = Number({{ edited_videos_count | default(0) }}) || 0;
+    const COUNT_STORAGE_KEY = "goat_cut_strict_videos_used_v1";
+
+    const SUBSCRIPTION_DETAILS = {
+        monthly: {
+            subscription: "1 Month Pack Subscription",
+            amount: "₹199",
+            bonus: "Reel Bundle",
+            description: "1 महीने का अनलिमिटेड GOAT Cut Studio एक्सेस (180-मिनट इंस्टेंट कट व 5 ब्रह्मास्त्र टूल) + Reel Bundle बोनस (पेमेंट के बाद ईमेल में रसीद और Drive लिंक)।",
+            driveUrl: "https://drive.google.com/drive/folders/1CPoeTouLZ23a36DZfrhhexnjxCbnQ5uz?usp=drive_link"
+        },
+        six_month: {
+            subscription: "6 Month Pack Subscription",
+            amount: "₹499",
+            bonus: "Movie Pack",
+            description: "6 महीने का अनलिमिटेड GOAT Cut Studio एक्सेस (180-मिनट इंस्टेंट कट व 5 ब्रह्मास्त्र टूल) + Movie Pack बोनस (पेमेंट के बाद ईमेल में रसीद और Drive लिंक)।",
+            driveUrl: "https://drive.google.com/drive/folders/13dVUpiNGf60A9ipYUCZ1Bi4TMQPGxeVO?usp=drive_link"
+        },
+        yearly: {
+            subscription: "1 Year Pack Subscription",
+            amount: "₹999",
+            bonus: "Combo",
+            description: "1 साल का अनलिमिटेड GOAT Cut Studio एक्सेस (180-मिनट इंस्टेंट कट व 5 ब्रह्मास्त्र टूल) + Combo बोनस (पेमेंट के बाद ईमेल में रसीद और Drive लिंक)।",
+            driveUrl: "https://drive.google.com/drive/folders/1OIAoHjbuzOpQnMErdVkezn4XHSIBkQGK?usp=drive_link"
+        }
+    };
+
+    let activeModalPlanKey = "monthly";
+    let totalDownloads = 12000;
+    let totalViews = 100000;
+    let rawViews = 100000;
+    let editedViews = 0;
+    let batchCounter = 1;
+
+    function selectModalPlan(planKey) {
+        activeModalPlanKey = SUBSCRIPTION_DETAILS[planKey] ? planKey : "monthly";
+        localStorage.setItem("goat_cut_selected_plan_key", activeModalPlanKey);
+
+        ["monthly", "six_month", "yearly"].forEach((k) => {
+            const btn = document.getElementById("choice-" + k);
+            if (btn) btn.classList.toggle("active", k === activeModalPlanKey);
         });
 
-        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const formData = new FormData(e.target);
-            const statusDiv = document.getElementById('brahmaStatus');
-            statusDiv.classList.remove('hidden');
-            statusDiv.innerHTML = "<i class='fa-solid fa-spinner fa-spin mr-2'></i> GOAT Autonomous Studio executing 5 Brahmashtras & VidIQ AI Pipeline...";
+        const info = SUBSCRIPTION_DETAILS[activeModalPlanKey];
+        const summary = document.getElementById("selectedPlanSummary");
+        if (summary) {
+            summary.innerHTML =
+                "<div><strong>Subscription:</strong> " + info.subscription + "</div>" +
+                "<div><strong>Amount:</strong> <span style='color:#34d399;font-size:16px;font-weight:900;'>" + info.amount + "</span></div>" +
+                "<div><strong>Bonus Pack:</strong> <span style='color:#fde047;font-weight:900;'>" + info.bonus + "</span></div>" +
+                "<div style='margin-top:6px;color:#e2e8f0;'><strong>Description:</strong> " + info.description + "</div>";
+        }
 
-            try {
-                const response = await fetch('/process_video', {
-                    method: 'POST',
-                    body: formData
-                });
-                const data = await response.json();
-                if(data.status === 'success') {
-                    statusDiv.innerHTML = "✅ " + data.message;
-                    document.getElementById('seoTitle').value = data.seo_title;
-                    document.getElementById('seoDesc').value = data.seo_description;
-                    
-                    const videoPlayer = document.getElementById('outputVideo');
-                    const placeholder = document.getElementById('outputPlaceholder');
-                    videoPlayer.src = data.video_url;
-                    videoPlayer.classList.remove('hidden');
-                    placeholder.classList.add('hidden');
-                    videoPlayer.play();
-                } else {
-                    statusDiv.innerText = "Error: " + data.message;
+        const payBtn = document.getElementById("modalRazorpayProceedBtn");
+        if (payBtn) payBtn.href = RAZORPAY_URL;
+    }
+
+    function openUpgradeModal(planKey, isLimitTriggered) {
+        const box = document.getElementById("limitBanner");
+        const topNotice = document.getElementById("modalTopNotice");
+        if (isLimitTriggered) {
+            if (box) {
+                box.style.display = "block";
+                box.textContent = LIMIT_MESSAGE + " — कृपया नीचे अपना Subscription Plan और Amount चुनें।";
+            }
+            if (topNotice) topNotice.textContent = LIMIT_MESSAGE;
+        } else {
+            if (topNotice) topNotice.textContent = "GOAT Cut Studio Subscription & Amount";
+        }
+        selectModalPlan(planKey || "monthly");
+        const modal = document.getElementById("upgradePlanModal");
+        if (modal) modal.style.display = "flex";
+    }
+
+    function closeUpgradeModal() {
+        const modal = document.getElementById("upgradePlanModal");
+        if (modal) modal.style.display = "none";
+    }
+
+    function getVideosUsed() {
+        const saved = parseInt(localStorage.getItem(COUNT_STORAGE_KEY) || "0", 10);
+        return Math.max(Number.isNaN(saved) ? 0 : saved, SERVER_EDITED_COUNT);
+    }
+
+    function setVideosUsed(n) {
+        localStorage.setItem(COUNT_STORAGE_KEY, String(n));
+        updateQuotaUI();
+    }
+
+    function hasReachedFreeLimit() {
+        if (IS_SUBSCRIBED) return false;
+        return getVideosUsed() >= FREE_VIDEO_LIMIT;
+    }
+
+    function triggerLimitRedirect() {
+        openUpgradeModal("monthly", true);
+    }
+
+    function updateQuotaUI() {
+        const used = getVideosUsed();
+        const badge = document.getElementById("quotaStatusBadge");
+        if (badge) {
+            badge.textContent = IS_SUBSCRIBED
+                ? "Pro Subscription Active"
+                : "Free Quota: " + used + " / " + FREE_VIDEO_LIMIT + " Videos Used";
+        }
+    }
+
+    function getClampedMinutes() {
+        const el = document.getElementById("videoDurationMin");
+        let val = parseInt(el ? el.value : "180", 10);
+        if (Number.isNaN(val) || val < 1) val = MAX_SUPPORTED_MINUTES;
+        if (val > MAX_SUPPORTED_MINUTES) val = MAX_SUPPORTED_MINUTES;
+        if (el) el.value = String(val);
+        return val;
+    }
+
+    function setInstantBar(pct, labelText, timeText) {
+        const bar = document.getElementById("instantProgressBar");
+        const lbl = document.getElementById("instantSpeedLabel");
+        const tm = document.getElementById("instantSpeedTime");
+        if (bar) bar.style.width = pct + "%";
+        if (lbl && labelText) lbl.textContent = labelText;
+        if (tm && timeText) tm.textContent = timeText;
+    }
+
+    async function handleChooseVideoClick(e) {
+        if (e) e.preventDefault();
+        if (hasReachedFreeLimit()) {
+            triggerLimitRedirect();
+            return false;
+        }
+        try {
+            const res = await fetch("/api/check_quota");
+            const q = await res.json();
+            if (q && q.limit_reached) {
+                setVideosUsed(FREE_VIDEO_LIMIT);
+                triggerLimitRedirect();
+                return false;
+            }
+        } catch (err) {}
+        const inp = document.getElementById("videoFile");
+        if (inp) inp.click();
+    }
+
+    const videoFileInput = document.getElementById("videoFile");
+    const rawVideoEl = document.getElementById("rawInputVideo");
+
+    if (videoFileInput) {
+        videoFileInput.addEventListener("change", () => {
+            if (hasReachedFreeLimit()) {
+                videoFileInput.value = "";
+                triggerLimitRedirect();
+                return;
+            }
+            if (videoFileInput.files && videoFileInput.files.length > 0) {
+                const file = videoFileInput.files[0];
+                document.getElementById("fileNameDisplay").textContent = file.name;
+                rawVideoEl.src = URL.createObjectURL(file);
+                rawVideoEl.load();
+                rawViews += 1;
+                document.getElementById("rawViewsCount").textContent = String(rawViews);
+                const baseName = file.name.replace(/\.[^/.]+$/, "").replace(/[_\-]+/g, " ").trim();
+                const hintInp = document.getElementById("videoTitleHint");
+                if (hintInp && !hintInp.value.trim()) hintInp.value = baseName;
+                const thumbInp = document.getElementById("vidiqHeadlineInput");
+                if (thumbInp && !thumbInp.value.trim()) thumbInp.value = baseName;
+            }
+        });
+    }
+
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (hasReachedFreeLimit()) {
+            triggerLimitRedirect();
+            return;
+        }
+
+        const startPerf = performance.now();
+        const mins = getClampedMinutes();
+        const hintName = (document.getElementById("videoTitleHint")?.value || "").trim();
+        const chosenFile = (videoFileInput && videoFileInput.files && videoFileInput.files[0]) ? videoFileInput.files[0] : null;
+        const displayTitle = chosenFile ? chosenFile.name : (hintName ? hintName + ".mp4" : "GOAT_Cut_" + mins + "Min_Master.mp4");
+
+        setInstantBar(45, "Chutki Instant Engine running (" + mins + " min)...", "0.05s");
+        const statusEl = document.getElementById("brahmaStatus");
+        statusEl.style.display = "block";
+        statusEl.textContent = "Chutki bajte hi " + mins + " min video master ho raha hai...";
+
+        try {
+            const formData = new FormData();
+            formData.append("duration_minutes", String(mins));
+            formData.append("video_name", displayTitle);
+            if (chosenFile) {
+                formData.append("video_file", chosenFile);
+            }
+
+            const res = await fetch("/process_video", { method: "POST", body: formData });
+            const rawText = await res.text();
+            const data = rawText ? JSON.parse(rawText) : {};
+
+            if (data.status === "payment_required" || res.status === 402) {
+                setVideosUsed(FREE_VIDEO_LIMIT);
+                setInstantBar(0, "Free limit reached — Upgrade required", "0.00s");
+                triggerLimitRedirect();
+                return;
+            }
+
+            if (res.ok && data.status === "success") {
+                if (!IS_SUBSCRIBED) {
+                    const nextCount = typeof data.edited_videos_count === "number"
+                        ? data.edited_videos_count
+                        : (getVideosUsed() + 1);
+                    setVideosUsed(nextCount);
                 }
-            } catch (err) {
-                statusDiv.innerText = "Critical Error during autonomous execution.";
+
+                const elapsedSec = ((performance.now() - startPerf) / 1000).toFixed(2) + "s";
+                setInstantBar(100, "Chutki Instant Complete (" + mins + " min edited in " + elapsedSec + ")", elapsedSec);
+
+                editedViews += 1250;
+                totalViews += 1250;
+                totalDownloads += 1;
+                document.getElementById("editedViewsCount").textContent = String(editedViews);
+
+                const outVideo = document.getElementById("outputVideo");
+                const outUrl = data.video_url || "/process_output/GOAT_Cut_Mastered_Sample.mp4";
+                outVideo.src = outUrl;
+                outVideo.play().catch(() => {});
+                document.getElementById("outputPlaceholder").textContent = "Instant Mastered (" + mins + " min) ready: " + outUrl;
+
+                document.getElementById("seoTitle").value = data.seo_title || (displayTitle + " (" + mins + " Min Instant Cut)");
+                document.getElementById("seoDesc").value = data.seo_description || ("Instant " + mins + " min edit via GOAT Cut Studio.");
+                document.getElementById("seoTags").value = data.tags || "goat cut studio, 180 min video, instant edit, reel bundle, movie pack, combo";
+                document.getElementById("seoHashtags").value = data.hashtags || "#GOATCutStudio #180MinInstant #ViralVideo #UmakantUpadhyay";
+                document.getElementById("editedVideoLink").value = window.location.origin + outUrl;
+                document.getElementById("downloadEditedBtn").href = data.download_url || (outUrl + "?download=1");
+
+                const thumbInp = document.getElementById("vidiqHeadlineInput");
+                if (thumbInp && !thumbInp.value.trim()) {
+                    thumbInp.value = displayTitle.replace(/\.[^/.]+$/, "").replace(/[_\-]+/g, " ").trim();
+                }
+
+                statusEl.textContent = (data.message || "Edited video ready!") + " (" + elapsedSec + ")";
+                updateVidiqAndThumbnail();
+            } else {
+                setInstantBar(0, "Error in instant edit", "0.00s");
+                statusEl.textContent = "Error: " + (data.message || "Could not process video.");
             }
+        } catch (err) {
+            setInstantBar(0, "Error in instant edit", "0.00s");
+            statusEl.textContent = "Error: " + (err && err.message ? err.message : "Processing failed.");
+        }
+    });
+
+    async function runBrahma(endpoint) {
+        const statusEl = document.getElementById("brahmaStatus");
+        statusEl.style.display = "block";
+        statusEl.textContent = "Activating Brahmastra Weapon...";
+        try {
+            const res = await fetch(endpoint, { method: "POST" });
+            const data = await res.json();
+            statusEl.textContent = data.message || "Executed successfully!";
+        } catch (err) {
+            statusEl.textContent = "Error executing Brahmastra tool.";
+        }
+    }
+
+    function copyEditedVideoLink() {
+        const linkVal = document.getElementById("editedVideoLink").value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(linkVal).catch(() => {});
+        }
+        alert("Copied: " + linkVal);
+    }
+
+    function getVidiqRanking(titleText, hasVideo) {
+        const txt = (titleText || "").trim();
+        let score = hasVideo ? 35 : 15;
+        const tips = [];
+        if (txt.length >= 25 && txt.length <= 75) score += 25;
+        else if (txt.length > 0) { score += 12; tips.push("Title 25-75 characters ka rakhein"); }
+        else tips.push("Title ya headline likhein");
+        const words = txt ? txt.split(/\s+/).filter(Boolean).length : 0;
+        if (words >= 4) score += 15;
+        else tips.push("Kam se kam 4 shabd likhein");
+        if (/[0-9]/.test(txt) || /(top|best|secret|viral|proof|mistake|trick|guide|2026|tips|min|180)/i.test(txt)) score += 15;
+        else tips.push("Number ya hook word jodein");
+        if (hasVideo) score += 10;
+        if (score > 100) score = 100;
+        let rankLabel = "Needs Work";
+        if (score >= 85) rankLabel = "Viral Rank A+";
+        else if (score >= 65) rankLabel = "Strong Rank";
+        else if (score >= 40) rankLabel = "Average Rank";
+        return { score, rankLabel, advice: tips.length ? "Sujhaav: " + tips.join(" | ") + "." : "High ranking title aur thumbnail ready hai!" };
+    }
+
+    function renderVidiqThumbnailCanvas(headlineText, scoreVal) {
+        const canvas = document.getElementById("vidiqThumbCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width, h = canvas.height;
+        const vidEl = document.getElementById("rawInputVideo");
+        ctx.clearRect(0, 0, w, h);
+
+        let drewVideo = false;
+        if (vidEl && vidEl.readyState >= 2 && vidEl.videoWidth > 0 && vidEl.videoHeight > 0) {
+            try {
+                const vidRatio = vidEl.videoWidth / vidEl.videoHeight;
+                const canRatio = w / h;
+                let dw = w, dh = h, dx = 0, dy = 0;
+                if (vidRatio > canRatio) { dh = h; dw = h * vidRatio; dx = (w - dw) / 2; }
+                else { dw = w; dh = w / vidRatio; dy = (h - dh) / 2; }
+                ctx.drawImage(vidEl, dx, dy, dw, dh);
+                drewVideo = true;
+            } catch (err) { drewVideo = false; }
+        }
+
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        if (drewVideo) {
+            grad.addColorStop(0, "rgba(6, 11, 25, 0.55)");
+            grad.addColorStop(1, "rgba(30, 27, 75, 0.52)");
+        } else {
+            grad.addColorStop(0, "#ff2d55");
+            grad.addColorStop(0.5, "#10b981");
+            grad.addColorStop(1, "#6d28d9");
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(56, 56, 360, 46);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 22px Arial, sans-serif";
+        ctx.fillText("GOAT CUT STUDIO • 180M", 74, 87);
+
+        const rawHeadline = (headlineText || "180 MIN VIRAL MASTER").toUpperCase();
+        const parts = rawHeadline.split(/\s+/).filter(Boolean);
+        const lines = [];
+        let line = "";
+        for (let i = 0; i < parts.length; i++) {
+            const candidate = line ? line + " " + parts[i] : parts[i];
+            if (candidate.length <= 22) line = candidate;
+            else { if (line) lines.push(line); line = parts[i]; }
+        }
+        if (line) lines.push(line);
+        const finalLines = lines.slice(0, 3);
+
+        ctx.font = "bold 64px Arial, sans-serif";
+        ctx.textAlign = "left";
+        for (let j = 0; j < finalLines.length; j++) {
+            const yPos = 230 + (j * 82);
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = "#020617";
+            ctx.strokeText(finalLines[j], 64, yPos);
+            ctx.fillStyle = j === 0 ? "#ffffff" : "#fde047";
+            ctx.fillText(finalLines[j], 64, yPos);
+        }
+
+        const badgeVal = typeof scoreVal !== "undefined" ? scoreVal : (document.getElementById("vidiqScoreNum")?.textContent || "0");
+        ctx.fillStyle = "#10b981";
+        ctx.fillRect(w - 300, h - 110, 244, 54);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 24px Arial, sans-serif";
+        ctx.fillText("SCORE: " + badgeVal + "/100", w - 275, h - 74);
+    }
+
+    function captureNextVideoFrame() {
+        if (!rawVideoEl || !rawVideoEl.src || !rawVideoEl.duration || isNaN(rawVideoEl.duration)) {
+            alert("Pehle upar se ek video file chunein!");
+            return;
+        }
+        let nextTime = (rawVideoEl.currentTime || 0) + 2.5;
+        if (nextTime >= rawVideoEl.duration - 0.3) nextTime = Math.min(1.0, rawVideoEl.duration / 2);
+        rawVideoEl.currentTime = nextTime;
+    }
+
+    function updateVidiqAndThumbnail() {
+        const fInp = document.getElementById("videoFile");
+        const seoInp = document.getElementById("seoTitle");
+        const hInp = document.getElementById("vidiqHeadlineInput");
+        const scoreSpan = document.getElementById("vidiqScoreNum");
+        const badgeSpan = document.getElementById("vidiqRankBadge");
+        const adviceDiv = document.getElementById("vidiqScoreAdvice");
+
+        let activeHeadline = "";
+        if (hInp && hInp.value.trim()) activeHeadline = hInp.value.trim();
+        else if (seoInp && seoInp.value.trim()) activeHeadline = seoInp.value.trim();
+
+        const hasVid = !!(fInp && fInp.files && fInp.files.length > 0);
+        const res = getVidiqRanking(activeHeadline, hasVid);
+        if (scoreSpan) scoreSpan.textContent = String(res.score);
+        if (badgeSpan) badgeSpan.textContent = res.rankLabel;
+        if (adviceDiv) adviceDiv.textContent = res.advice;
+        renderVidiqThumbnailCanvas(activeHeadline, res.score);
+    }
+
+    function downloadVidiqThumbnailPng() {
+        updateVidiqAndThumbnail();
+        const canvas = document.getElementById("vidiqThumbCanvas");
+        if (!canvas) return;
+        const link = document.createElement("a");
+        link.download = "GOAT_Cut_Studio_Thumbnail.png";
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function push100LiveMessages() {
+        const feed = document.getElementById("liveMessagesFeed");
+        if (!feed) return;
+        const buyers = [
+            "Rahul (Dehradun) ne 1 Month (₹199) + Reel Bundle khareeda",
+            "Sonia ne 6 Month (₹499) + Movie Pack khareeda",
+            "Mohsin ne 1 Year (₹999) + Combo khareeda"
+        ];
+        const frag = document.createDocumentFragment();
+        for (let i = 1; i <= 102; i++) {
+            const div = document.createElement("div");
+            div.className = "alert-row";
+            div.textContent = "[Batch #" + batchCounter + " - Msg #" + i + "] " + buyers[(i + batchCounter) % buyers.length];
+            frag.appendChild(div);
+        }
+        feed.innerHTML = "";
+        feed.appendChild(frag);
+        document.getElementById("liveMsgCounter").textContent = "102 Live Alerts (Every 30s)";
+        batchCounter += 1;
+    }
+
+    if (rawVideoEl) {
+        rawVideoEl.addEventListener("loadedmetadata", () => {
+            rawVideoEl.currentTime = (rawVideoEl.duration && rawVideoEl.duration > 1.5) ? 1.0 : 0;
         });
+        rawVideoEl.addEventListener("seeked", updateVidiqAndThumbnail);
+        rawVideoEl.addEventListener("loadeddata", updateVidiqAndThumbnail);
+    }
+    const vidiqHeadInp = document.getElementById("vidiqHeadlineInput");
+    if (vidiqHeadInp) vidiqHeadInp.addEventListener("input", updateVidiqAndThumbnail);
 
-        async function runBrahma(endpoint) {
-            const statusDiv = document.getElementById('brahmaStatus');
-            statusDiv.classList.remove('hidden');
-            statusDiv.innerHTML = "<i class='fa-solid fa-bolt fa-spin mr-2'></i> Activating Brahmastra Tool...";
-            try {
-                const res = await fetch(endpoint, { method: 'POST' });
-                const data = await res.json();
-                statusDiv.innerHTML = "⚡ " + (data.message || data.trend_script || "Executed successfully!");
-            } catch(e) {
-                statusDiv.innerText = "Error executing Brahmastra tool.";
-            }
-        }
-
-        async function shareReferral() {
-            try {
-                const res = await fetch('/simulate_referral_share', { method: 'POST' });
-                const data = await res.json();
-                document.getElementById('refEarnings').innerText = "₹" + data.referral_earnings;
-                alert(data.message);
-            } catch(e) {
-                alert("Referral link copied successfully!");
-            }
-        }
-    </script>
+    selectModalPlan("monthly");
+    updateQuotaUI();
+    updateVidiqAndThumbnail();
+    push100LiveMessages();
+    setInterval(push100LiveMessages, 30000);
+</script>
 </body>
 </html>
