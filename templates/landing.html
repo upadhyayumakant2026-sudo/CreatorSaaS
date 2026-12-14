@@ -1,138 +1,130 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CreatorSaaS - Studio Login</title>
+    <title>CreatorSaaS GOAT Engine — 5 ब्रह्मास्त्र | GOAT Cut Studio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
         body {
-            background: radial-gradient(circle at top, #1c2541 0%, #0b132b 100%);
-            color: #ffffff;
-            margin: 0;
-            padding: 20px;
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            background: radial-gradient(circle at top, #0369a1 0%, #0f172a 55%, #020617 100%);
+            color: #f8fafc;
+            padding: 28px 18px 60px;
         }
-        .login-card {
-            width: 100%;
-            max-width: 440px;
-            background: #1c2541;
-            border: 2px solid #3a506b;
-            border-radius: 14px;
-            padding: 30px 26px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
-        }
-        .brand {
+        .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
+        .hero {
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.28), rgba(30, 27, 75, 0.88));
+            border: 2px solid #38bdf8;
+            border-radius: 24px;
+            padding: 36px 26px;
             text-align: center;
-            margin-bottom: 22px;
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.2);
         }
-        .brand h1 {
-            font-size: 26px;
-            color: #48cae4;
-            margin: 0 0 6px 0;
+        .pill {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.2);
+            border: 1px solid #38bdf8;
+            color: #bae6fd;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 14px;
         }
-        .brand p {
-            font-size: 13px;
-            color: #caf0f8;
-            margin: 0;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            color: #90e0ef;
-            margin-bottom: 6px;
-            font-weight: 600;
-        }
-        .form-group input {
-            width: 100%;
-            padding: 12px 14px;
-            border-radius: 8px;
-            border: 1px solid #3a506b;
-            background: #0b132b;
+        h1 { font-size: 34px; font-weight: 900; margin-bottom: 12px; color: #ffffff; }
+        h1 span { color: #fbbf24; }
+        .sub { font-size: 16px; color: #cbd5e1; max-width: 740px; margin: 0 auto 26px; line-height: 1.6; }
+        .btn-enter {
+            background: linear-gradient(90deg, #f59e0b, #ec4899);
             color: #ffffff;
-            font-size: 14px;
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: 900;
+            padding: 16px 34px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 28px rgba(236, 72, 153, 0.35);
         }
-        .form-group input:focus {
-            outline: none;
-            border-color: #48cae4;
-        }
-        .btn-submit {
-            width: 100%;
-            background: #2a9d8f;
-            color: #ffffff;
-            border: none;
-            padding: 13px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 6px;
-        }
-        .btn-submit:hover {
-            background: #21867a;
-        }
-        .links {
-            margin-top: 18px;
+        .section-title { text-align: center; font-size: 24px; font-weight: 900; color: #38bdf8; }
+        .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+        .brahmastra-card {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1.5px solid #38bdf8;
+            border-radius: 18px;
+            padding: 22px;
             display: flex;
             flex-direction: column;
             gap: 10px;
-            text-align: center;
         }
-        .links a {
-            color: #48cae4;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 600;
-        }
-        .error-msg {
-            background: rgba(239, 68, 68, 0.2);
-            border: 1px solid #ef4444;
-            color: #fecaca;
-            padding: 10px 12px;
+        .b-tag {
+            align-self: flex-start;
+            background: linear-gradient(90deg, #0284c7, #7c3aed);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 12px;
             border-radius: 8px;
-            font-size: 13px;
-            margin-bottom: 14px;
-            text-align: center;
         }
+        .b-title { font-size: 18px; font-weight: 800; color: #fbbf24; }
+        .b-desc { font-size: 14px; color: #cbd5e1; line-height: 1.55; }
+        .bottom-cta { text-align: center; margin-top: 8px; }
+        .foot { text-align: center; font-size: 12px; color: #94a3b8; margin-top: 10px; }
     </style>
 </head>
 <body>
-<div class="login-card">
-    <div class="brand">
-        <h1>🚀 CreatorSaaS Login</h1>
-        <p>GOAT Autonomous Publishing Studio 2026</p>
+<div class="wrap">
+    <section class="hero">
+        <span class="pill">GOAT CUT STUDIO • AUTONOMOUS CREATOR ENGINE 2026</span>
+        <h1>🐐 CreatorSaaS GOAT Engine — <span>5 ब्रह्मास्त्र</span></h1>
+        <p class="sub">
+            2 Free Videos Trial • 5 ब्रह्मास्त्र AI टूल्स • VidIQ Title Score &amp; 1280x720 Thumbnail Generator • Instant Export &amp; Bonus Bundles
+        </p>
+        <a href="/login" class="btn-enter"><i class="fa-solid fa-right-to-bracket"></i> Enter Login Page</a>
+    </section>
+
+    <h2 class="section-title">⚡ कंटेंट क्रिएशन के 5 शक्तिशाली ब्रह्मास्त्र</h2>
+
+    <section class="grid-5">
+        <div class="brahmastra-card">
+            <span class="b-tag">ब्रह्मास्त्र #1</span>
+            <div class="b-title"><i class="fa-solid fa-shield-halved"></i> AI Copyright Shield</div>
+            <p class="b-desc">आपके वीडियो को 100% कॉपीराइट-सेफ़ और सुरक्षित बनाता है ताकि हर प्लेटफ़ॉर्म पर बिना किसी डर के पब्लिश कर सकें।</p>
+        </div>
+
+        <div class="brahmastra-card">
+            <span class="b-tag">ब्रह्मास्त्र #2</span>
+            <div class="b-title"><i class="fa-solid fa-fire"></i> Trend-Jacking Viral Hook</div>
+            <p class="b-desc">चलते हुए ट्रेंड्स के अनुसार तुरंत वायरल हुक, हाई-CTR टाइटल और VidIQ स्कोर तैयार करता है।</p>
+        </div>
+
+        <div class="brahmastra-card">
+            <span class="b-tag">ब्रह्मास्त्र #3</span>
+            <div class="b-title"><i class="fa-solid fa-language"></i> Multi-Language Global Clone</div>
+            <p class="b-desc">आपके कंटेंट को कई भाषाओं में क्लोन और ट्रांसलेट करके देश-विदेश के दर्शकों तक पहुँचाता है।</p>
+        </div>
+
+        <div class="brahmastra-card">
+            <span class="b-tag">ब्रह्मास्त्र #4</span>
+            <div class="b-title"><i class="fa-solid fa-link"></i> Smart Affiliate Injector</div>
+            <p class="b-desc">हर वीडियो के विवरण और टैग्स में स्मार्ट तरीके से एफिलिएट व बोनस लिंक जोड़कर कमाई बढ़ाता है।</p>
+        </div>
+
+        <div class="brahmastra-card">
+            <span class="b-tag">ब्रह्मास्त्र #5</span>
+            <div class="b-title"><i class="fa-solid fa-microphone-lines"></i> Voice of Emotion Studio</div>
+            <p class="b-desc">दमदार और भावनात्मक आवाज़ व ह्यूमन-लाइक एडिटिंग के साथ दर्शकों को वीडियो के अंत तक जोड़े रखता है।</p>
+        </div>
+    </section>
+
+    <div class="bottom-cta">
+        <a href="/login" class="btn-enter"><i class="fa-solid fa-rocket"></i> Enter Login Page</a>
     </div>
 
-    {% if error %}
-    <div class="error-msg">{{ error }}</div>
-    {% endif %}
-
-    <form method="POST" action="/login">
-        <div class="form-group">
-            <label for="creator_name">Your Name</label>
-            <input type="text" id="creator_name" name="creator_name" placeholder="Apna naam likhein" required>
-        </div>
-        <div class="form-group">
-            <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" placeholder="example@gmail.com" required>
-        </div>
-        <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" placeholder="Password daalein" required>
-        </div>
-        <button type="submit" class="btn-submit">🔐 Login &amp; Open Studio Dashboard</button>
-    </form>
-
-    <div class="links">
-        <a href="/">← Back to Home (Landing Page)</a>
-        <a href="https://razorpay.me/@umakantupadhyay7758" target="_blank">⚡ Direct Pro Upgrade via Razorpay</a>
-    </div>
+    <div class="foot">Copyright License: Umakant Upadhyay • Military Security Active</div>
 </div>
 </body>
 </html>
